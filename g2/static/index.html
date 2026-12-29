@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroLock — Cyber Defense &amp; Ransomware Resilience</title>
+  <style>
+    :root {
+      --bg: #060911;
+      --bg-sidebar: #080d17;
+      --bg-surface: #0a0f1c;
+      --bg-panel: #0c1220;
+      --bg-elevated: #101829;
+      --bg-hover: #141f35;
+      --bg-inset: #070b14;
+      --bg-thead: #0a101d;
+      --bg-track: #131c2e;
+      --border: #1b2436;
+      --border-strong: #27344d;
+      --border-row: rgba(27, 36, 54, 0.75);
+      --grid-line: rgba(27, 36, 54, 0.20);
+      --track-mark: rgba(255, 255, 255, 0.22);
+
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --text-heading: #cbd5e1;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.12);
+      --cyan-border: rgba(56, 189, 248, 0.36);
+
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.36);
+
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.38);
+
+      --crimson: #f43f5e;
+      --crimson-soft: rgba(244, 63, 94, 0.13);
+      --crimson-border: rgba(244, 63, 94, 0.45);
+
+      --btn-benign-text: #6ee7b7;
+      --btn-attack-text: #fda4af;
+      --btn-reset-text: #7dd3fc;
+
+      --scroll-track: #070b14;
+      --scroll-thumb: #22304a;
+      --modal-backdrop: rgba(3, 6, 12, 0.8);
+      --tooltip-bg: rgba(8, 13, 23, 0.96);
+
+      --sidebar-w: 238px;
+      --sidebar-collapsed-w: 66px;
+      --radius: 4px;
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", ui-monospace, monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f7;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-hover: #e8eef6;
+      --bg-inset: #f4f7fb;
+      --bg-thead: #f1f5f9;
+      --bg-track: #e2e8f0;
+      --border: #d5deea;
+      --border-strong: #bac7d9;
+      --border-row: rgba(203, 213, 225, 0.72);
+      --grid-line: rgba(148, 163, 184, 0.18);
+      --track-mark: rgba(15, 23, 42, 0.28);
+
+      --text: #0f172a;
+      --text-strong: #020617;
+      --text-heading: #1e293b;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.10);
+      --cyan-border: rgba(2, 132, 199, 0.36);
+
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --emerald-border: rgba(5, 150, 105, 0.36);
+
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --amber-border: rgba(217, 119, 6, 0.36);
+
+      --crimson: #e11d48;
+      --crimson-soft: rgba(225, 29, 72, 0.09);
+      --crimson-border: rgba(225, 29, 72, 0.36);
+
+      --btn-benign-text: #047857;
+      --btn-attack-text: #be123c;
+      --btn-reset-text: #0369a1;
+
+      --scroll-track: #f1f5f9;
+      --scroll-thumb: #cbd5e1;
+      --modal-backdrop: rgba(15, 23, 42, 0.42);
+      --tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      overflow: hidden;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mono { font-family: var(--mono); }
+
+    /* =====================================================================
+       SIDEBAR MENU BAR
+       ===================================================================== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s ease, min-width 0.2s ease, transform 0.2s ease;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed-w);
+      min-width: var(--sidebar-collapsed-w);
+    }
+
+    .sidebar-brand {
+      height: 58px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1px solid var(--cyan-border);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.08));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-copy {
+      min-width: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-copy h1 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-strong);
+      white-space: nowrap;
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+      padding: 1px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .brand-copy,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .nav-section-title,
+    .sidebar.collapsed .side-ops-body,
+    .sidebar.collapsed .side-footer-text {
+      display: none;
+    }
+
+    .sidebar.collapsed .sidebar-brand {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-section-title {
+      font-family: var(--mono);
+      font-size: 0.59rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0 8px 5px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      width: 100%;
+      height: 36px;
+      border: 1px solid transparent;
+      border-left: 2px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 3px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar.collapsed .nav-item {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.82;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+      border-left-color: var(--cyan);
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+
+    .nav-item.active svg {
+      color: var(--cyan);
+      opacity: 1;
+    }
+
+    .nav-label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-badge {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .nav-badge.badge-alert {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .nav-badge.badge-ok {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .nav-badge.badge-cyan {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .side-ops {
+      margin-top: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .side-ops-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-ops-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .side-mini-btn {
+      width: 100%;
+      height: 29px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px;
+      transition: all 0.12s ease;
+    }
+
+    .side-mini-btn:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+    .side-mini-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .side-mini-btn.s-benign:hover:not(:disabled) { border-color: var(--emerald); color: var(--emerald); }
+    .side-mini-btn.s-attack:hover:not(:disabled) { border-color: var(--crimson); color: var(--crimson); }
+    .side-mini-btn.s-reset:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sidebar.collapsed .sidebar-footer {
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       APP SHELL & TOP COMMAND BAR
+       ===================================================================== */
+    .app-shell {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 58px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle:hover {
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+      background: var(--bg-elevated);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .crumb-top {
+      font-family: var(--mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .crumb-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .posture-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .posture-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 1px;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .posture-PROTECTED {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .posture-CONTAINED {
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      animation: pulse-border 1.2s ease-in-out infinite;
+    }
+
+    .posture-VERIFIED {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(244, 63, 94, 0); }
+    }
+
+    .threat-meter {
+      width: 148px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .threat-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .threat-meter-num {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .meter-track {
+      height: 6px;
+      background: var(--bg-track);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .meter-mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--track-mark);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .cmd-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .cmd-btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .cmd-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .cmd-btn-benign {
+      border-color: var(--emerald-border);
+      color: var(--btn-benign-text);
+      background: var(--emerald-soft);
+    }
+    .cmd-btn-benign:hover:not(:disabled) { filter: brightness(1.06); border-color: var(--emerald); }
+
+    .cmd-btn-attack {
+      border-color: var(--crimson-border);
+      color: var(--btn-attack-text);
+      background: var(--crimson-soft);
+    }
+    .cmd-btn-attack:hover:not(:disabled) { filter: brightness(1.06); border-color: var(--crimson); }
+
+    .cmd-btn-reset {
+      border-color: var(--cyan-border);
+      color: var(--btn-reset-text);
+      background: var(--cyan-soft);
+    }
+    .cmd-btn-reset:hover:not(:disabled) { filter: brightness(1.06); border-color: var(--cyan); }
+
+    .theme-toggle {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+      margin-left: 2px;
+    }
+    .theme-toggle:hover {
+      color: var(--text-strong);
+      border-color: var(--cyan-border);
+      background: var(--bg-elevated);
+    }
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .spinner {
+      width: 11px;
+      height: 11px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: none;
+    }
+
+    .cmd-btn.is-loading .spinner { display: inline-block; }
+    .cmd-btn.is-loading .btn-icon { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =====================================================================
+       MAIN SCROLLABLE VIEW CONTAINER
+       ===================================================================== */
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .content-scroll::-webkit-scrollbar,
+    .scroll-area::-webkit-scrollbar,
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .content-scroll::-webkit-scrollbar-track,
+    .scroll-area::-webkit-scrollbar-track,
+    .sidebar-scroll::-webkit-scrollbar-track { background: var(--scroll-track); }
+    .content-scroll::-webkit-scrollbar-thumb,
+    .scroll-area::-webkit-scrollbar-thumb,
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 2px; }
+
+    .view-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .view-pane.active {
+      display: flex;
+    }
+
+    /* =====================================================================
+       SHARED PANELS & COMPONENTS
+       ===================================================================== */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-head {
+      padding: 9px 13px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      border-radius: 1px;
+    }
+
+    .panel-meta {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-link {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      padding: 2px 7px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .panel-link:hover {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+    }
+
+    /* ZERO-TRUST PIPELINE */
+    .pipeline-strip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr 44px 1fr;
+      align-items: center;
+    }
+
+    .pipeline-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+
+    .pipeline-note {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .inspect-mech-btn {
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 4px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .inspect-mech-btn:hover {
+      border-color: var(--cyan);
+      filter: brightness(1.08);
+    }
+
+    .pipe-node {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pipe-node-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    .pipe-index {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan-border);
+      padding: 2px 6px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .pipe-title { font-size: 0.78rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pipe-sub { font-family: var(--mono); font-size: 0.64rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pipe-status {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 2px;
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pipe-node.node-alert { border-color: var(--crimson-border); background: rgba(244, 63, 94, 0.06); }
+    .pipe-node.node-alert .pipe-status { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .pipe-node.node-verified { border-color: var(--cyan-border); background: rgba(56, 189, 248, 0.05); }
+    .pipe-node.node-verified .pipe-status { color: var(--cyan); border-color: var(--cyan-border); background: var(--cyan-soft); }
+
+    .pipe-connector { height: 16px; display: flex; align-items: center; position: relative; }
+    .pipe-line {
+      width: 100%;
+      height: 2px;
+      background-image: linear-gradient(90deg, var(--emerald) 55%, transparent 55%);
+      background-size: 8px 2px;
+      animation: flow-dash 0.8s linear infinite;
+    }
+    .pipe-connector.conn-alert .pipe-line { background-image: linear-gradient(90deg, var(--crimson) 55%, transparent 55%); animation-duration: 0.35s; }
+    .pipe-connector.conn-verified .pipe-line { background-image: linear-gradient(90deg, var(--cyan) 55%, transparent 55%); animation-duration: 0.6s; }
+    .pipe-arrow {
+      position: absolute;
+      right: 1px;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 6px solid var(--emerald);
+    }
+    .pipe-connector.conn-alert .pipe-arrow { border-left-color: var(--crimson); }
+    .pipe-connector.conn-verified .pipe-arrow { border-left-color: var(--cyan); }
+    @keyframes flow-dash { from { background-position: 0 0; } to { background-position: 16px 0; } }
+
+    /* KPI RIBBON */
+    .kpi-ribbon {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 11px 14px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label { font-size: 0.64rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .kpi-sub { font-family: var(--mono); font-size: 0.63rem; color: var(--text-muted); margin-top: 3px; }
+    .kpi-value { font-family: var(--mono); font-size: 1.32rem; font-weight: 700; color: var(--text); line-height: 1; white-space: nowrap; }
+
+    /* HERO GRID */
+    .hero-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 12px;
+    }
+
+    .chart-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+    #entropy-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--cyan-border);
+      border-radius: 2px;
+      padding: 5px 8px;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      color: var(--text);
+      line-height: 1.45;
+      white-space: nowrap;
+      z-index: 5;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+    .legend-items { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 2px; display: inline-block; }
+    .swatch-dashed { width: 12px; border-top: 2px dashed var(--crimson); display: inline-block; }
+
+    /* SIGNAL MATRIX */
+    .signals-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .signal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+    .signal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid #2b3a55;
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .signal-card.sig-armed { border-left-color: var(--amber); }
+    .signal-card.sig-burst-benign { border-color: var(--amber-border); border-left-color: var(--amber); background: rgba(245, 158, 11, 0.06); }
+    .signal-card.sig-active { border-color: var(--crimson-border); border-left-color: var(--crimson); background: rgba(244, 63, 94, 0.09); box-shadow: inset 0 0 18px rgba(244, 63, 94, 0.07); }
+
+    .sig-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .sig-name { font-size: 0.76rem; font-weight: 600; color: var(--text); line-height: 1.25; }
+    .sig-weight {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 1px 4px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .signal-card.sig-active .sig-weight { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .sig-desc { font-size: 0.69rem; color: var(--text-muted); line-height: 1.3; }
+    .sig-state { font-family: var(--mono); font-size: 0.64rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+    .sig-state-dot { width: 6px; height: 6px; border-radius: 1px; background: var(--emerald); flex-shrink: 0; }
+    .signal-card.sig-armed .sig-state,
+    .signal-card.sig-burst-benign .sig-state { color: var(--amber); }
+    .signal-card.sig-armed .sig-state-dot,
+    .signal-card.sig-burst-benign .sig-state-dot { background: var(--amber); }
+    .signal-card.sig-active .sig-state { color: var(--crimson); font-weight: 700; }
+    .signal-card.sig-active .sig-state-dot { background: var(--crimson); box-shadow: 0 0 6px var(--crimson); }
+
+    .scoring-bar {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 6px 9px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sc-green { color: var(--emerald); }
+    .sc-amber { color: var(--amber); }
+    .sc-red { color: var(--crimson); }
+
+    /* SPLIT PREVIEW (OVERVIEW BOTTOM) */
+    .bottom-split {
+      display: grid;
+      grid-template-columns: 65fr 35fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 290px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      height: 26px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 0 8px;
+      width: 210px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+
+    .filter-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+    .filter-btn:last-child { border-right: none; }
+    .filter-btn:hover { background: var(--bg-elevated); color: var(--text); }
+    .filter-btn.active { background: var(--cyan-soft); color: var(--cyan); font-weight: 700; }
+
+    .scroll-area { overflow-y: auto; overflow-x: auto; flex: 1; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--bg-thead);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid var(--border-row); cursor: pointer; transition: background-color 0.1s ease; }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody td { padding: 8px 12px; vertical-align: middle; }
+
+    .file-path-cell { font-family: var(--mono); font-size: 0.74rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tag-canary {
+      font-family: var(--mono);
+      font-size: 0.59rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    .entropy-cell { display: flex; align-items: center; gap: 8px; min-width: 132px; }
+    .entropy-num { font-family: var(--mono); font-size: 0.73rem; width: 50px; flex-shrink: 0; color: var(--text-secondary); }
+    .entropy-num.high { color: var(--crimson); font-weight: 700; }
+    .entropy-bar { flex: 1; height: 5px; background: var(--bg-track); border: 1px solid var(--border); border-radius: 1px; position: relative; overflow: hidden; min-width: 60px; }
+    .entropy-bar-fill { height: 100%; background: var(--cyan); transition: width 0.25s ease; }
+    .entropy-bar-fill.high { background: var(--crimson); }
+    .entropy-bar-fill.warn { background: var(--amber); }
+    .entropy-threshold-tick { position: absolute; left: 90%; top: 0; bottom: 0; width: 1px; background: rgba(244, 63, 94, 0.78); }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .chip-clean { color: var(--emerald); background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .chip-verified { color: var(--cyan); background: var(--cyan-soft); border-color: var(--cyan-border); }
+    .chip-suspicious { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
+    .chip-compromised { color: var(--crimson); background: var(--crimson-soft); border-color: var(--crimson-border); }
+
+    .hash-cell { font-family: var(--mono); font-size: 0.7rem; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .match-ok { color: var(--cyan); font-weight: 700; }
+    .match-bad { color: var(--crimson); font-weight: 700; }
+    .hash-prefix { color: var(--text-muted); }
+    .inspect-hint { color: var(--cyan); font-size: 0.61rem; margin-left: auto; opacity: 0; transition: opacity 0.12s ease; }
+    tbody tr:hover .inspect-hint { opacity: 1; }
+
+    /* TIMELINE */
+    .timeline { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .tl-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 2px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tl-item.sev-critical { border-left-color: var(--crimson); background: rgba(244, 63, 94, 0.05); }
+    .tl-item.sev-containment { border-left-color: var(--cyan); background: rgba(56, 189, 248, 0.05); }
+    .tl-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .tl-left { display: flex; align-items: center; gap: 6px; }
+    .tl-time { font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); }
+    .tl-trigger {
+      font-family: var(--mono);
+      font-size: 0.61rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 2px;
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .tl-trigger.trig-critical { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .tl-trigger.trig-containment { color: var(--cyan); border-color: var(--cyan-border); background: var(--cyan-soft); }
+    .tl-score { font-family: var(--mono); font-size: 0.63rem; font-weight: 700; padding: 1px 5px; border-radius: 2px; border: 1px solid var(--border); background: var(--bg); }
+    .tl-file { font-family: var(--mono); font-size: 0.7rem; color: var(--text-heading); word-break: break-all; }
+    .tl-summary { font-size: 0.71rem; color: var(--text-secondary); line-height: 1.35; }
+    .tl-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tl-tag { font-family: var(--mono); font-size: 0.59rem; color: var(--text-muted); border: 1px solid var(--border); background: var(--bg); padding: 1px 4px; border-radius: 2px; }
+
+    /* SIMULATION LAB CARDS */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .lab-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--emerald);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lab-card.lab-attack { border-top-color: var(--crimson); }
+    .lab-card.lab-reset { border-top-color: var(--cyan); }
+    .lab-card h3 { font-size: 0.92rem; font-weight: 700; color: var(--text-strong); }
+    .lab-card p { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; }
+    .lab-specs {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .lab-spec-row { display: flex; justify-content: space-between; gap: 8px; }
+    .lab-card .cmd-btn { margin-top: auto; justify-content: center; height: 36px; }
+
+    /* ARCHITECTURE VIEW */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .arch-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .arch-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .arch-card h3 { font-size: 0.86rem; font-weight: 700; color: var(--text-strong); }
+    .arch-card p { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.48; }
+    .arch-kv {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* SIGNALS FULL VIEW */
+    .signals-full-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    /* DETECTION MECHANISMS DEDICATED VIEW */
+    .mech-hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mech-hero h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: 0.02em;
+    }
+    .mech-hero p {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .mech-hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mech-pill {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 2px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+    .mech-pill.pill-ok { color: var(--emerald); border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .mech-pill.pill-cyan { color: var(--cyan); border-color: var(--cyan-border); background: var(--cyan-soft); }
+    .mech-pill.pill-alert { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+
+    .mech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .mech-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cyan);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+      transition: border-color 0.2s ease;
+    }
+    .mech-card.m-canary { border-top-color: var(--amber); }
+    .mech-card.m-ext { border-top-color: #a855f7; }
+    .mech-card.m-vel { border-top-color: var(--emerald); }
+    .mech-card.mech-triggered {
+      border-color: var(--crimson-border);
+      border-top-color: var(--crimson);
+      box-shadow: inset 0 0 24px rgba(244, 63, 94, 0.05);
+    }
+
+    .mech-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mech-kicker {
+      font-family: var(--mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .mech-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-top: 2px;
+    }
+    .mech-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mech-pts {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-soft);
+      padding: 2px 6px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .mech-card.m-canary .mech-pts { color: var(--amber); border-color: var(--amber-border); background: var(--amber-soft); }
+    .mech-card.mech-triggered .mech-pts { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+
+    .mech-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+    .mech-desc code {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 0 4px;
+      border-radius: 2px;
+      color: var(--text);
+    }
+
+    .mech-formula {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 2px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .formula-expr {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: 0.02em;
+    }
+    .formula-live {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .dist-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dist-title {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      display: flex;
+      justify-content: space-between;
+    }
+    .dist-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+    .dist-track {
+      height: 8px;
+      background: var(--bg-track);
+      border: 1px solid var(--border);
+      border-radius: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dist-fill { height: 100%; }
+    .dist-thresh {
+      position: absolute;
+      left: 90%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--crimson);
+    }
+
+    .mech-file-meters {
+      max-height: 155px;
+      overflow-y: auto;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mf-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 52px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+    }
+    .mf-name {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .canary-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 2px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .canary-item.triggered {
+      border-color: var(--crimson-border);
+      border-left-color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+    .canary-name {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .canary-meta {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ext-watchlist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ext-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 2px;
+      border: 1px solid var(--crimson-border);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+    .ext-pill.note-pill {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .ext-events-box {
+      max-height: 112px;
+      overflow-y: auto;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ext-ev-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-row);
+      padding-bottom: 3px;
+    }
+    .ext-ev-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .vel-gauge-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vel-numbers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .vel-stat {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 7px 9px;
+    }
+    .vel-stat-k { font-family: var(--mono); font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .vel-stat-v { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; color: var(--text-strong); margin-top: 2px; }
+    .vel-track {
+      height: 10px;
+      background: var(--bg-track);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .vel-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .vel-limit-mark {
+      position: absolute;
+      left: 75%; /* 15 / 20 scale */
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--amber);
+    }
+
+    .scale-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .scale-tier {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--emerald);
+      border-radius: 2px;
+      padding: 7px 8px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      line-height: 1.35;
+      color: var(--text-secondary);
+    }
+    .scale-tier.t-susp { border-top-color: var(--amber); }
+    .scale-tier.t-crit { border-top-color: var(--crimson); }
+    .scale-tier strong { display: block; font-size: 0.64rem; margin-bottom: 2px; color: var(--text-strong); }
+
+    @media (max-width: 1180px) {
+      .mech-grid { grid-template-columns: 1fr; }
+      .pipeline-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* FOOTER */
+    .footer-strip {
+      height: 30px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    #status-message { color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* PROOF INSPECTOR MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .inspector-modal {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 11px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h3 { font-family: var(--mono); font-size: 0.78rem; color: var(--cyan); letter-spacing: 0.08em; text-transform: uppercase; }
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 2px;
+      width: 26px;
+      height: 26px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-elevated); }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+    .inspector-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .meta-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 2px; padding: 8px 10px; }
+    .meta-k { font-family: var(--mono); font-size: 0.59rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .meta-v { font-family: var(--mono); font-size: 0.76rem; font-weight: 600; color: var(--text); margin-top: 3px; word-break: break-word; }
+    .proof-banner {
+      padding: 9px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--cyan-border);
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .proof-banner.mismatch { border-color: var(--crimson-border); background: var(--crimson-soft); color: var(--crimson); }
+    .hash-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hash-box { background: var(--bg-inset); border: 1px solid var(--border); border-radius: 2px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .hash-box-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; }
+    .copy-btn { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 2px; font-family: var(--mono); font-size: 0.59rem; padding: 2px 6px; cursor: pointer; }
+    .copy-btn:hover { color: var(--cyan); border-color: var(--cyan-border); }
+    .hash-full { font-family: var(--mono); font-size: 0.73rem; line-height: 1.6; word-break: break-all; color: var(--text); }
+    .diff-bad { color: var(--crimson); background: rgba(244, 63, 94, 0.18); }
+
+    /* MOBILE DRAWER BACKDROP */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 35; }
+    .drawer-backdrop.open { display: block; }
+
+    @media (max-width: 1180px) {
+      .topbar-center .threat-meter { display: none; }
+      .hero-row, .bottom-split, .lab-grid, .arch-grid, .signals-full-grid, .hash-compare { grid-template-columns: 1fr; }
+      .kpi-ribbon { grid-template-columns: repeat(2, 1fr); }
+      .pipeline-strip { grid-template-columns: 1fr; gap: 6px; }
+      .pipe-connector { display: none; }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .topbar-actions .btn-text-hide { display: none; }
+      .inspector-meta { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem("zerolock_theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeMobileSidebar()"></div>
+
+  <!-- ===================================================================
+       SIDEBAR MENU BAR
+       =================================================================== -->
+  <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+    <div class="sidebar-brand">
+      <div class="emblem" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="square">
+          <path d="M12 2L4 5.5v6c0 5.2 3.5 9.1 8 10.5 4.5-1.4 8-5.3 8-10.5v-6L12 2z"/>
+          <path d="M9 12l2 2 4-4" stroke="#10b981"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-row">
+          <h1>ZeroLock</h1>
+          <span class="brand-tag">SOC</span>
+        </div>
+        <div class="brand-sub">Resilience Console</div>
+      </div>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div>
+        <div class="nav-section-title">Monitoring</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="overview" onclick="switchView('overview')" title="Dashboard Overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="mechanisms" onclick="switchView('mechanisms')" title="Detection Mechanisms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2L4 5.5v6c0 5.2 3.5 9.1 8 10.5 4.5-1.4 8-5.3 8-10.5v-6L12 2z"/><circle cx="12" cy="11.5" r="2.2"/><path d="M12 9.3V7"/></svg>
+            <span class="nav-label">Detection Mechanisms</span>
+            <span id="nav-badge-mechanisms" class="nav-badge badge-ok">4/4</span>
+          </button>
+          <button class="nav-item" data-view="files" onclick="switchView('files')" title="File Integrity Matrix">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+            <span class="nav-label">File Integrity</span>
+            <span id="nav-badge-files" class="nav-badge badge-cyan">0</span>
+          </button>
+          <button class="nav-item" data-view="incidents" onclick="switchView('incidents')" title="Forensic Incident Timeline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span class="nav-label">Incidents</span>
+            <span id="nav-badge-incidents" class="nav-badge">0</span>
+          </button>
+          <button class="nav-item" data-view="signals" onclick="switchView('signals')" title="Behavioral Signals & Heuristics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="nav-label">Signals</span>
+            <span id="nav-badge-signals" class="nav-badge">0/4</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Defense &amp; Testing</div>
+        <div class="nav-list">
+          <button class="nav-item" data-view="simulation" onclick="switchView('simulation')" title="Simulation Lab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 2v7.31L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/></svg>
+            <span class="nav-label">Simulation Lab</span>
+          </button>
+          <button class="nav-item" data-view="architecture" onclick="switchView('architecture')" title="Zero-Trust Architecture">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="nav-label">Architecture</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-ops">
+        <div class="side-ops-body">
+          <div class="side-ops-head">
+            <span>Quick Ops</span>
+            <span id="side-score-txt">0/100</span>
+          </div>
+          <button class="side-mini-btn s-benign" data-op="benign" onclick="triggerAction('/api/simulate/benign', 'benign')">&#9654; Benign Bulk Test</button>
+          <button class="side-mini-btn s-attack" data-op="ransomware" onclick="triggerAction('/api/simulate/ransomware', 'ransomware')">&#9888; Simulate Attack</button>
+          <button class="side-mini-btn s-reset" data-op="reset" onclick="triggerAction('/api/reset', 'reset')">&#8635; Reset Sandbox</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <span id="side-live-dot" class="live-dot"></span>
+      <span class="side-footer-text">WATCHDOG ACTIVE · 1S</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================
+       MAIN APP SHELL
+       =================================================================== -->
+  <div class="app-shell">
+    <!-- STICKY TOP COMMAND BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()" title="Toggle menu bar" aria-label="Toggle menu bar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="breadcrumb">
+          <span class="crumb-top">ZeroLock Console</span>
+          <span id="page-title" class="crumb-title">Dashboard Overview</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div id="posture-badge" class="posture-badge posture-PROTECTED">
+          <span class="posture-dot"></span>
+          <span id="posture-text">SYSTEM PROTECTED</span>
+        </div>
+
+        <div class="threat-meter">
+          <div class="threat-meter-head">
+            <span>Threat Score</span>
+            <span id="threat-score-num" class="threat-meter-num">0 / 100</span>
+          </div>
+          <div class="meter-track">
+            <div id="threat-meter-fill" class="meter-fill"></div>
+            <div class="meter-mark" style="left: 36%;" title="Suspicious threshold (36)"></div>
+            <div class="meter-mark" style="left: 70%;" title="Critical containment threshold (70)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-benign" class="cmd-btn cmd-btn-benign" onclick="triggerAction('/api/simulate/benign', 'benign')">
+          <span class="spinner"></span>
+          <span class="btn-icon">&#9654;</span>
+          <span class="btn-text-hide">Run Benign Bulk Test</span>
+        </button>
+        <button id="btn-attack" class="cmd-btn cmd-btn-attack" onclick="triggerAction('/api/simulate/ransomware', 'ransomware')">
+          <span class="spinner"></span>
+          <span class="btn-icon">&#9888;</span>
+          <span class="btn-text-hide">Simulate Ransomware Attack</span>
+        </button>
+        <button id="btn-reset" class="cmd-btn cmd-btn-reset" onclick="triggerAction('/api/reset', 'reset')">
+          <span class="spinner"></span>
+          <span class="btn-icon">&#8635;</span>
+          <span class="btn-text-hide">Reset Sandbox</span>
+        </button>
+        <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" title="Switch Dark / Light Theme" aria-label="Switch Dark or Light Theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE VIEW WORKSPACE -->
+    <main class="content-scroll">
+      <!-- ==================== VIEW 1: DASHBOARD OVERVIEW ==================== -->
+      <section id="view-overview" class="view-pane active">
+        <!-- Zero-Trust Pipeline Strip -->
+        <div class="pipeline-strip" aria-label="Zero-Trust Architecture Flow">
+          <div class="pipeline-row">
+            <div id="pipe-node-1" class="pipe-node">
+              <div class="pipe-node-left">
+                <span class="pipe-index">01</span>
+                <div>
+                  <div class="pipe-title">Monitored Workspace</div>
+                  <div id="pipe-sub-1" class="pipe-sub">Live I/O · .\monitored_workspace\</div>
+                </div>
+              </div>
+              <span id="pipe-status-1" class="pipe-status">0 EV/5S</span>
+            </div>
+            <div id="pipe-conn-1" class="pipe-connector"><div class="pipe-line"></div><div class="pipe-arrow"></div></div>
+            <div id="pipe-node-2" class="pipe-node">
+              <div class="pipe-node-left">
+                <span class="pipe-index">02</span>
+                <div>
+                  <div class="pipe-title">Behavioral Sentinel</div>
+                  <div class="pipe-sub">Watchdog + Shannon Entropy Engine</div>
+                </div>
+              </div>
+              <span id="pipe-status-2" class="pipe-status">ARMED</span>
+            </div>
+            <div id="pipe-conn-2" class="pipe-connector"><div class="pipe-line"></div><div class="pipe-arrow"></div></div>
+            <div id="pipe-node-3" class="pipe-node">
+              <div class="pipe-node-left">
+                <span class="pipe-index">03</span>
+                <div>
+                  <div class="pipe-title">.aegis_vault</div>
+                  <div class="pipe-sub">Read-Only 0o444 Snapshot Store</div>
+                </div>
+              </div>
+              <span id="pipe-status-3" class="pipe-status">LOCKED 100%</span>
+            </div>
+          </div>
+          <div class="pipeline-foot">
+            <span class="pipeline-note">4-LAYER WEIGHTED ENGINE · Entropy (+40) + Canary (+55) + Extension (+30) + Velocity (+20)</span>
+            <button class="inspect-mech-btn" onclick="switchView('mechanisms')">
+              <span>Inspect Detection Mechanisms &#8594;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Ribbon -->
+        <div class="kpi-ribbon">
+          <div class="kpi-cell">
+            <div><div class="kpi-label">Files Protected</div><div id="kpi-canaries" class="kpi-sub">0 canary decoys</div></div>
+            <div id="kpi-files" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div><div class="kpi-label">Detection Latency</div><div class="kpi-sub">last critical alert</div></div>
+            <div id="kpi-latency" class="kpi-value">&mdash;</div>
+          </div>
+          <div class="kpi-cell">
+            <div><div class="kpi-label">False Positives</div><div class="kpi-sub">benign bulk errors</div></div>
+            <div id="kpi-fp" class="kpi-value" style="color: var(--emerald);">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div><div class="kpi-label">Recovery Integrity</div><div class="kpi-sub">SHA-256 matched</div></div>
+            <div id="kpi-integrity" class="kpi-value" style="color: var(--cyan);">100.0%</div>
+          </div>
+          <div class="kpi-cell">
+            <div><div class="kpi-label">5s I/O Velocity</div><div class="kpi-sub">burst limit &gt; 15/5s</div></div>
+            <div id="kpi-velocity" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <!-- Middle Hero Row -->
+        <div class="hero-row">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><span class="panel-dot"></span><span>Shannon Entropy &amp; Threat Telemetry</span></div>
+              <div class="panel-meta">
+                <span id="chart-current">H=0.0000 b/B</span>
+                <span id="chart-peak">PEAK=0.0000</span>
+                <span>30 POLLS</span>
+              </div>
+            </div>
+            <div class="chart-body">
+              <div class="chart-wrap">
+                <canvas id="entropy-canvas"></canvas>
+                <div id="chart-tooltip" class="chart-tooltip"></div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-items">
+                  <span class="legend-item"><span class="swatch" style="background: var(--cyan);"></span>Peak Entropy (b/B)</span>
+                  <span class="legend-item"><span class="swatch" style="background: var(--amber);"></span>Threat Score (0&ndash;100)</span>
+                  <span class="legend-item"><span class="swatch-dashed"></span>Threshold (7.2 b/B)</span>
+                </div>
+                <span id="chart-status">BASELINE NOMINAL</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><span class="panel-dot" style="background: var(--amber);"></span><span>Behavioral Signal Matrix</span></div>
+              <div class="panel-meta">
+                <span id="active-sig-count">0 / 4 ACTIVE</span>
+                <button class="panel-link" onclick="switchView('signals')">DETAILS &#8599;</button>
+              </div>
+            </div>
+            <div class="signals-body">
+              <div class="signal-grid">
+                <div id="sig-entropy" class="signal-card">
+                  <div class="sig-top"><div class="sig-name">Shannon Entropy &gt; 7.2</div><span class="sig-weight">+40 PTS</span></div>
+                  <div class="sig-state"><span class="sig-state-dot"></span><span id="sig-entropy-txt">NOMINAL</span></div>
+                </div>
+                <div id="sig-canary" class="signal-card sig-armed">
+                  <div class="sig-top"><div class="sig-name">Canary Decoy Tripwire</div><span class="sig-weight">+55 PTS</span></div>
+                  <div class="sig-state"><span class="sig-state-dot"></span><span id="sig-canary-txt">DECOYS ARMED</span></div>
+                </div>
+                <div id="sig-ext" class="signal-card">
+                  <div class="sig-top"><div class="sig-name">Extension Mutation (.locked)</div><span class="sig-weight">+30 PTS</span></div>
+                  <div class="sig-state"><span class="sig-state-dot"></span><span id="sig-ext-txt">NO MUTATIONS</span></div>
+                </div>
+                <div id="sig-burst" class="signal-card">
+                  <div class="sig-top"><div class="sig-name">5s I/O Velocity Burst</div><span class="sig-weight">+20 PTS</span></div>
+                  <div class="sig-state"><span class="sig-state-dot"></span><span id="sig-burst-txt">0 / 15 EVENTS</span></div>
+                </div>
+              </div>
+              <div class="scoring-bar">
+                <span class="sc-green">0&ndash;35 BENIGN_BULK</span>
+                <span class="sc-amber">36&ndash;69 SUSPICIOUS</span>
+                <span class="sc-red">70+ CONTAIN &amp; RESTORE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Preview Split -->
+        <div class="bottom-split">
+          <div class="panel" style="min-height: 290px;">
+            <div class="panel-head">
+              <div class="panel-title"><span class="panel-dot" style="background: var(--emerald);"></span><span>File Integrity Matrix</span></div>
+              <div class="toolbar">
+                <div class="filter-group">
+                  <button class="filter-btn active" data-filter="all" onclick="setFileFilter('all')">All (<span id="fc-all">0</span>)</button>
+                  <button class="filter-btn" data-filter="canary" onclick="setFileFilter('canary')">Canary (<span id="fc-canary">0</span>)</button>
+                  <button class="filter-btn" data-filter="verified" onclick="setFileFilter('verified')">Verified (<span id="fc-verified">0</span>)</button>
+                </div>
+                <button class="panel-link" onclick="switchView('files')">FULL VIEW &#8599;</button>
+              </div>
+            </div>
+            <div class="scroll-area" style="max-height: 310px;">
+              <table>
+                <thead><tr><th>File Path</th><th>Entropy (b/B)</th><th>Status</th><th>SHA-256 Verification</th></tr></thead>
+                <tbody id="files-tbody-overview"><tr><td colspan="4" class="empty-state">INITIALIZING INVENTORY...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel" style="min-height: 290px;">
+            <div class="panel-head">
+              <div class="panel-title"><span class="panel-dot" style="background: var(--crimson);"></span><span>Forensic Incident Timeline</span></div>
+              <div class="panel-meta">
+                <span id="incident-count-overview">0 EVENTS</span>
+                <button class="panel-link" onclick="switchView('incidents')">FULL LOG &#8599;</button>
+              </div>
+            </div>
+            <div class="scroll-area" style="max-height: 310px;">
+              <div id="timeline-overview" class="timeline">
+                <div class="empty-state">TELEMETRY NOMINAL &middot; NO INCIDENTS LOGGED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: FULL FILE INTEGRITY ==================== -->
+      <section id="view-files" class="view-pane">
+        <div class="panel" style="flex: 1; min-height: 460px;">
+          <div class="panel-head">
+            <div class="panel-title"><span class="panel-dot" style="background: var(--emerald);"></span><span>Workspace &amp; Vault SHA-256 Integrity Matrix</span></div>
+            <div class="toolbar">
+              <input id="file-search" class="search-input" type="text" placeholder="Search path or hash..." oninput="renderAllFileTables()" />
+              <div class="filter-group">
+                <button class="filter-btn active" data-filter-full="all" onclick="setFullFileFilter('all')">All (<span id="fcf-all">0</span>)</button>
+                <button class="filter-btn" data-filter-full="canary" onclick="setFullFileFilter('canary')">Canary Decoys (<span id="fcf-canary">0</span>)</button>
+                <button class="filter-btn" data-filter-full="verified" onclick="setFullFileFilter('verified')">Restored &amp; Verified (<span id="fcf-verified">0</span>)</button>
+                <button class="filter-btn" data-filter-full="clean" onclick="setFullFileFilter('clean')">Clean (<span id="fcf-clean">0</span>)</button>
+              </div>
+            </div>
+          </div>
+          <div class="scroll-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>File Path</th>
+                  <th>Entropy (b/B)</th>
+                  <th>Status</th>
+                  <th>SHA-256 Verification</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody id="files-tbody-full"><tr><td colspan="5" class="empty-state">INITIALIZING INVENTORY...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: FORENSIC INCIDENTS ==================== -->
+      <section id="view-incidents" class="view-pane">
+        <div class="panel" style="flex: 1; min-height: 460px;">
+          <div class="panel-head">
+            <div class="panel-title"><span class="panel-dot" style="background: var(--crimson);"></span><span>Forensic Incident Timeline &amp; Audit Log</span></div>
+            <div class="toolbar">
+              <div class="filter-group">
+                <button class="filter-btn active" data-inc-filter="all" onclick="setIncidentFilter('all')">All</button>
+                <button class="filter-btn" data-inc-filter="critical" onclick="setIncidentFilter('critical')">Critical (70+)</button>
+                <button class="filter-btn" data-inc-filter="containment" onclick="setIncidentFilter('containment')">Containment</button>
+                <button class="filter-btn" data-inc-filter="suspicious" onclick="setIncidentFilter('suspicious')">Suspicious</button>
+              </div>
+              <button class="panel-link" onclick="exportIncidentsJson()">EXPORT JSON</button>
+            </div>
+          </div>
+          <div class="scroll-area">
+            <div id="timeline-full" class="timeline">
+              <div class="empty-state">TELEMETRY NOMINAL &middot; NO INCIDENTS LOGGED</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: BEHAVIORAL SIGNALS ==================== -->
+      <section id="view-signals" class="view-pane">
+        <div class="signals-full-grid">
+          <div id="fsig-entropy" class="signal-card">
+            <div class="sig-top"><div class="sig-name">Shannon Entropy &gt; 7.2 bits/byte</div><span class="sig-weight">+40 PTS</span></div>
+            <p class="sig-desc">Computes byte-level randomness H = -&Sigma; p&#7522; log&#8322;(p&#7522;) with Windows transient-lock retries. Fires if live entropy exceeds 7.2 b/B or jumps &gt; 2.5 b/B above baseline.</p>
+            <div class="sig-state"><span class="sig-state-dot"></span><span id="fsig-entropy-txt">NOMINAL</span></div>
+          </div>
+          <div id="fsig-canary" class="signal-card sig-armed">
+            <div class="sig-top"><div class="sig-name">Canary Decoy Tripwire</div><span class="sig-weight">+55 PTS</span></div>
+            <p class="sig-desc">Hidden organizational decoy files (<code>.sys_canary_keys.xlsx</code>, <code>.vault_credentials.docx</code>) monitored continuously; any touch, rename, edit, or delete fires immediately.</p>
+            <div class="sig-state"><span class="sig-state-dot"></span><span id="fsig-canary-txt">DECOYS ARMED</span></div>
+          </div>
+          <div id="fsig-ext" class="signal-card">
+            <div class="sig-top"><div class="sig-name">Extension Mutation (.locked / .enc)</div><span class="sig-weight">+30 PTS</span></div>
+            <p class="sig-desc">Detects ransomware extensions (<code>.locked</code>, <code>.enc</code>, <code>.crypt</code>, <code>.encrypted</code>) or ransom note creation (<code>README_DECRYPT.txt</code>).</p>
+            <div class="sig-state"><span class="sig-state-dot"></span><span id="fsig-ext-txt">NO MUTATIONS</span></div>
+          </div>
+          <div id="fsig-burst" class="signal-card">
+            <div class="sig-top"><div class="sig-name">5s I/O Velocity Burst</div><span class="sig-weight">+20 PTS</span></div>
+            <p class="sig-desc">Sliding 5-second <code>collections.deque</code> window tracks event spikes (&gt; 15 events/5s). By itself (+20), benign bulk operations stay &le; 35 and never trigger false recovery.</p>
+            <div class="sig-state"><span class="sig-state-dot"></span><span id="fsig-burst-txt">0 / 15 EVENTS</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="panel-dot" style="background: var(--amber);"></span><span>Decision Threshold Policy</span></div>
+            <span class="panel-meta">WEIGHTED SCORING · CAPPED AT 100 PTS</span>
+          </div>
+          <div style="padding: 14px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+            <div class="meta-box" style="border-left: 3px solid var(--emerald);">
+              <div class="meta-k" style="color: var(--emerald);">0 &ndash; 35 PTS · BENIGN_BULK</div>
+              <div class="meta-v" style="font-weight: 400; font-size: 0.72rem; color: var(--text-secondary); margin-top: 6px;">Normal workspace I/O or legitimate batch exports. Newly created normal files are baselined cleanly with 0 false-positive recoveries.</div>
+            </div>
+            <div class="meta-box" style="border-left: 3px solid var(--amber);">
+              <div class="meta-k" style="color: var(--amber);">36 &ndash; 69 PTS · SUSPICIOUS</div>
+              <div class="meta-v" style="font-weight: 400; font-size: 0.72rem; color: var(--text-secondary); margin-top: 6px;">Elevated anomaly score (e.g., lone canary touch or entropy jump). Warning logged to Forensic Incident Timeline in <code>vault.db</code>.</div>
+            </div>
+            <div class="meta-box" style="border-left: 3px solid var(--crimson);">
+              <div class="meta-k" style="color: var(--crimson);">70+ PTS · CRITICAL_RANSOMWARE</div>
+              <div class="meta-v" style="font-weight: 400; font-size: 0.72rem; color: var(--text-secondary); margin-top: 6px;">Sets <code>STOP_SIMULATION_EVENT</code>, removes malicious artifacts, restores clean Read-Only snapshots, and asserts SHA-256 hash match.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: SIMULATION LAB ==================== -->
+      <section id="view-simulation" class="view-pane">
+        <div class="lab-grid">
+          <div class="lab-card">
+            <h3>Benign Bulk Operation</h3>
+            <p>Rapidly creates and batch-renames 20 ordinary low-entropy <code>.txt</code> and <code>.csv</code> reports inside <code>.\monitored_workspace\bulk_exports\</code> without touching canary decoys.</p>
+            <div class="lab-specs">
+              <div class="lab-spec-row"><span>Endpoint</span><span class="mono">POST /api/simulate/benign</span></div>
+              <div class="lab-spec-row"><span>Expected Score</span><span style="color: var(--emerald);">&le; 35 (BENIGN_BULK)</span></div>
+              <div class="lab-spec-row"><span>Expected Containment</span><span style="color: var(--emerald);">NONE (0 False Positives)</span></div>
+            </div>
+            <button class="cmd-btn cmd-btn-benign" data-op="benign" onclick="triggerAction('/api/simulate/benign', 'benign')">
+              <span class="spinner"></span><span class="btn-icon">&#9654;</span><span>Run Benign Bulk Test</span>
+            </button>
+          </div>
+
+          <div class="lab-card lab-attack">
+            <h3>Controlled Ransomware Attack</h3>
+            <p>Overwrites files inside <code>.\monitored_workspace\</code> with <code>os.urandom()</code> high-entropy bytes and renames them to <code>.locked</code> every 0.3s, halting instantly when containment fires.</p>
+            <div class="lab-specs">
+              <div class="lab-spec-row"><span>Endpoint</span><span class="mono">POST /api/simulate/ransomware</span></div>
+              <div class="lab-spec-row"><span>Expected Score</span><span style="color: var(--crimson);">70&ndash;100 (CRITICAL)</span></div>
+              <div class="lab-spec-row"><span>Expected Recovery</span><span style="color: var(--cyan);">100.0% SHA-256 MATCH</span></div>
+            </div>
+            <button class="cmd-btn cmd-btn-attack" data-op="ransomware" onclick="triggerAction('/api/simulate/ransomware', 'ransomware')">
+              <span class="spinner"></span><span class="btn-icon">&#9888;</span><span>Simulate Ransomware Attack</span>
+            </button>
+          </div>
+
+          <div class="lab-card lab-reset">
+            <h3>Sandbox Baseline Reset</h3>
+            <p>Halts any active simulation, purges <code>bulk_exports\</code> and <code>.locked</code> remnants, rebuilds Read-Only vault snapshots via <code>setup_vault.py</code>, and clears old incident logs.</p>
+            <div class="lab-specs">
+              <div class="lab-spec-row"><span>Endpoint</span><span class="mono">POST /api/reset</span></div>
+              <div class="lab-spec-row"><span>Post-Reset State</span><span style="color: var(--emerald);">SYSTEM PROTECTED</span></div>
+              <div class="lab-spec-row"><span>Baseline Files</span><span class="mono">6 CLEAN + 2 CANARY</span></div>
+            </div>
+            <button class="cmd-btn cmd-btn-reset" data-op="reset" onclick="triggerAction('/api/reset', 'reset')">
+              <span class="spinner"></span><span class="btn-icon">&#8635;</span><span>Reset Sandbox</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: DETECTION MECHANISMS ==================== -->
+      <section id="view-mechanisms" class="view-pane">
+        <div class="mech-hero">
+          <div>
+            <h2>Active Ransomware Detection Mechanisms</h2>
+            <p>Four independent, signatureless behavioral layers evaluated in real time on every filesystem event inside <code>.\monitored_workspace\</code>.</p>
+          </div>
+          <div class="mech-hero-stats">
+            <span id="mech-online-pill" class="mech-pill pill-ok">4 / 4 SENSORS ONLINE</span>
+            <span id="mech-triggered-pill" class="mech-pill pill-cyan">0 SIGNALS TRIGGERED</span>
+            <span id="mech-fp-pill" class="mech-pill pill-ok">0 FALSE POSITIVES</span>
+          </div>
+        </div>
+
+        <div class="mech-grid">
+          <!-- 1. SHANNON ENTROPY ANALYZER -->
+          <article id="mech-card-entropy" class="mech-card">
+            <div class="mech-head">
+              <div>
+                <div class="mech-kicker">Mechanism 01 · Byte Randomness Analysis</div>
+                <div class="mech-title">Shannon Entropy Analyzer</div>
+              </div>
+              <div class="mech-badges">
+                <span class="mech-pts">+40 PTS</span>
+                <span id="mech-badge-entropy" class="status-chip chip-clean">NOMINAL</span>
+              </div>
+            </div>
+
+            <div class="mech-formula">
+              <span class="formula-expr">H = &minus;&sum; p(x) log&#8322; p(x)</span>
+              <span id="mech-peak-entropy" class="formula-live">PEAK: 0.0000 / 8.0000 b/B</span>
+            </div>
+
+            <p class="mech-desc">
+              Measures byte-distribution randomness across every created or modified file with transient Windows lock retries. Triggers when entropy exceeds <code>7.2 bits/byte</code> or jumps by <code>&gt; 2.5 b/B</code> above baseline.
+            </p>
+
+            <div class="dist-box">
+              <div class="dist-title">
+                <span>Byte Distribution Reference (0 &ndash; 8 bits/byte)</span>
+                <span style="color: var(--crimson);">THRESHOLD: 7.2 b/B</span>
+              </div>
+              <div class="dist-row">
+                <span>Structured Docs (.csv/.pdf)</span>
+                <div class="dist-track"><div class="dist-fill" style="width: 65%; background: var(--emerald);"></div><div class="dist-thresh"></div></div>
+                <span style="text-align:right;">~3.3&ndash;5.4</span>
+              </div>
+              <div class="dist-row">
+                <span>Live Workspace Peak</span>
+                <div class="dist-track"><div id="mech-live-dist-fill" class="dist-fill" style="width: 62%; background: var(--cyan);"></div><div class="dist-thresh"></div></div>
+                <span id="mech-live-dist-val" style="text-align:right;">0.0000</span>
+              </div>
+              <div class="dist-row">
+                <span>Encrypted Ciphertext</span>
+                <div class="dist-track"><div class="dist-fill" style="width: 98.5%; background: var(--crimson);"></div><div class="dist-thresh"></div></div>
+                <span style="text-align:right; color: var(--crimson);">~7.8&ndash;8.0</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="dist-title" style="margin-bottom:5px;">
+                <span>Live Per-File Entropy Meters</span>
+                <span id="mech-ent-file-count">0 FILES</span>
+              </div>
+              <div id="mech-entropy-meters" class="mech-file-meters">
+                <div class="empty-state" style="padding:14px;">Waiting for workspace telemetry...</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. CANARY DECOY TRIPWIRE -->
+          <article id="mech-card-canary" class="mech-card m-canary">
+            <div class="mech-head">
+              <div>
+                <div class="mech-kicker">Mechanism 02 · Zero-Touch Bait</div>
+                <div class="mech-title">Canary Decoy Tripwire</div>
+              </div>
+              <div class="mech-badges">
+                <span class="mech-pts">+55 PTS</span>
+                <span id="mech-badge-canary" class="status-chip chip-suspicious">ARMED</span>
+              </div>
+            </div>
+
+            <p class="mech-desc">
+              Hidden organizational bait files marked with <code>FILE_ATTRIBUTE_HIDDEN</code> sit inside <code>.\monitored_workspace\</code> with realistic non-random decoy text. Normal employees never touch them—so any read/write, rename, or delete immediately signals automated ransomware enumeration.
+            </p>
+
+            <div class="dist-title">
+              <span>Monitored Hidden Canary Decoys</span>
+              <span id="mech-canary-summary">2 DECOYS ARMED</span>
+            </div>
+            <div id="mech-canary-list" class="canary-list">
+              <div class="canary-item">
+                <div>
+                  <div class="canary-name">.sys_canary_keys.xlsx</div>
+                  <div class="canary-meta">Hidden decoy · Zero-touch baseline</div>
+                </div>
+                <span class="status-chip chip-suspicious">ARMED</span>
+              </div>
+              <div class="canary-item">
+                <div>
+                  <div class="canary-name">.vault_credentials.docx</div>
+                  <div class="canary-meta">Hidden decoy · Zero-touch baseline</div>
+                </div>
+                <span class="status-chip chip-suspicious">ARMED</span>
+              </div>
+            </div>
+
+            <div class="mech-formula" style="border-left-color: var(--amber); margin-top: auto;">
+              <span style="font-family:var(--mono); font-size:0.68rem; color:var(--text-secondary);">TRIPWIRE WEIGHT</span>
+              <span class="formula-live" style="color:var(--amber);">+55 PTS IMMEDIATE (70+ WITH ANY 2ND SIGNAL)</span>
+            </div>
+          </article>
+
+          <!-- 3. EXTENSION MUTATION DETECTOR -->
+          <article id="mech-card-ext" class="mech-card m-ext">
+            <div class="mech-head">
+              <div>
+                <div class="mech-kicker">Mechanism 03 · Signatureless Pattern</div>
+                <div class="mech-title">Extension Mutation Detector</div>
+              </div>
+              <div class="mech-badges">
+                <span class="mech-pts">+30 PTS</span>
+                <span id="mech-badge-ext" class="status-chip chip-clean">CLEAN</span>
+              </div>
+            </div>
+
+            <p class="mech-desc">
+              Inspects every <code>on_created</code> and <code>on_moved</code> event for mass extension rewriting or ransom note drops. Combined with entropy (+40) or canary touch (+55), containment fires instantly and halts the attack <strong>before</strong> full directory traversal finishes.
+            </p>
+
+            <div class="dist-box">
+              <div class="dist-title">
+                <span>Monitored Extension &amp; Note Watchlist</span>
+                <span>CASE-INSENSITIVE</span>
+              </div>
+              <div class="ext-watchlist">
+                <span class="ext-pill">.locked</span>
+                <span class="ext-pill">.enc</span>
+                <span class="ext-pill">.crypt</span>
+                <span class="ext-pill">.encrypted</span>
+                <span class="ext-pill note-pill">README_DECRYPT.txt</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="dist-title" style="margin-bottom:5px;">
+                <span>Live Rename / Mutation Events</span>
+                <span id="mech-ext-count">0 DETECTED</span>
+              </div>
+              <div id="mech-ext-events" class="ext-events-box">
+                <div style="color:var(--text-muted); text-align:center; padding:12px;">No malicious extension mutations detected.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. 5S I/O VELOCITY BURST MONITOR -->
+          <article id="mech-card-vel" class="mech-card m-vel">
+            <div class="mech-head">
+              <div>
+                <div class="mech-kicker">Mechanism 04 · Limit &gt; 15 Events / 5s</div>
+                <div class="mech-title">5s I/O Velocity Burst Monitor</div>
+              </div>
+              <div class="mech-badges">
+                <span class="mech-pts">+20 PTS</span>
+                <span id="mech-badge-vel" class="status-chip chip-clean">NOMINAL</span>
+              </div>
+            </div>
+
+            <p class="mech-desc">
+              Tracks real-time filesystem activity inside a sliding 5-second <code>collections.deque</code> window. Because a velocity burst alone contributes only <code>+20 PTS</code> (below 36), legitimate bulk file exports complete with <strong>0 false positives</strong>.
+            </p>
+
+            <div class="vel-gauge-wrap">
+              <div class="vel-numbers">
+                <div class="vel-stat">
+                  <div class="vel-stat-k">Rolling 5s Count</div>
+                  <div id="mech-vel-count" class="vel-stat-v">0 / 15</div>
+                </div>
+                <div class="vel-stat">
+                  <div class="vel-stat-k">Current Rate</div>
+                  <div id="mech-vel-rate" class="vel-stat-v">0.00 ev/s</div>
+                </div>
+                <div class="vel-stat">
+                  <div class="vel-stat-k">False Positives</div>
+                  <div id="mech-vel-fp" class="vel-stat-v" style="color:var(--emerald);">0</div>
+                </div>
+              </div>
+              <div>
+                <div class="dist-title" style="margin-bottom:4px;">
+                  <span>5-Second Sliding Window Utilization</span>
+                  <span style="color:var(--amber);">BURST THRESHOLD: 15</span>
+                </div>
+                <div class="vel-track">
+                  <div id="mech-vel-fill" class="vel-fill"></div>
+                  <div class="vel-limit-mark" title="Threshold: 15 events / 5s"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="scale-tiers">
+              <div class="scale-tier">
+                <strong style="color:var(--emerald);">0&ndash;35 · BENIGN_BULK</strong>
+                Allowed cleanly. Bulk exports (+20) stay here with 0 false positives.
+              </div>
+              <div class="scale-tier t-susp">
+                <strong style="color:var(--amber);">36&ndash;69 · SUSPICIOUS</strong>
+                Warning recorded in forensic timeline for analyst review.
+              </div>
+              <div class="scale-tier t-crit">
+                <strong style="color:var(--crimson);">70+ · CONTAIN &amp; RESTORE</strong>
+                Halts process, deletes .locked artifacts, restores &amp; verifies SHA-256.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: ARCHITECTURE ==================== -->
+      <section id="view-architecture" class="view-pane">
+        <div class="arch-grid">
+          <div class="arch-card">
+            <div class="arch-card-head"><h3>01 · Monitored Workspace</h3><span class="status-chip chip-clean">LIVE I/O</span></div>
+            <p>Recursive Windows target directory populated with organizational documents (<code>.xlsx</code>, <code>.pdf</code>, <code>.png</code>, <code>.csv</code>) and two hidden canary decoys marked with <code>FILE_ATTRIBUTE_HIDDEN</code>.</p>
+            <div class="arch-kv">
+              <span>PATH: .\monitored_workspace\</span>
+              <span id="arch-ws-files">TRACKED FILES: 0</span>
+              <span id="arch-ws-vel">VELOCITY (5S WINDOW): 0 EVENTS</span>
+            </div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-card-head"><h3>02 · Behavioral Sentinel</h3><span class="status-chip chip-verified">WATCHDOG</span></div>
+            <p>Background <code>watchdog.Observer</code> evaluating every file create, modify, rename, and delete event with Windows transient-lock retries and composite weighted scoring (0&ndash;100).</p>
+            <div class="arch-kv">
+              <span>ENGINE: detector.py</span>
+              <span>SIGNALS: Entropy + Canary + Extension + I/O Burst</span>
+              <span id="arch-latency">LAST DETECTION LATENCY: &mdash;</span>
+            </div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-card-head"><h3>03 · .aegis_vault Snapshot Store</h3><span class="status-chip chip-verified">0o444 READ-ONLY</span></div>
+            <p>Isolated local recovery vault storing clean baseline snapshots protected with Windows Read-Only flags (<code>stat.S_IREAD</code>) alongside a WAL-mode SQLite manifest (<code>vault.db</code>).</p>
+            <div class="arch-kv">
+              <span>PATH: .\.aegis_vault\</span>
+              <span>DB MODE: SQLite WAL (vault.db)</span>
+              <span id="arch-integrity">INTEGRITY: 100.0%</span>
+            </div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-card-head"><h3>04 · Containment &amp; Verified Recovery</h3><span class="status-chip chip-clean">AUTO-ARMED</span></div>
+            <p>Sets global <code>STOP_SIMULATION_EVENT</code> immediately on critical alerts, deletes <code>.locked/.enc</code> artifacts, restores clean originals, and asserts <code>restored_sha256 == baseline_sha256</code>.</p>
+            <div class="arch-kv">
+              <span>ENGINE: recovery.py</span>
+              <span>API: GET /api/status (1s live telemetry)</span>
+              <span id="arch-posture">POSTURE: SYSTEM PROTECTED</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER STATUS STRIP -->
+    <footer class="footer-strip">
+      <span id="status-message">READY &middot; Polling /api/status every 1000ms</span>
+      <span id="last-sync">SYNC: &mdash;</span>
+    </footer>
+  </div>
+
+  <!-- CRYPTOGRAPHIC PROOF INSPECTOR MODAL -->
+  <div id="inspector-backdrop" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="inspector-modal" role="dialog" aria-modal="true" aria-labelledby="inspector-title">
+      <div class="modal-head">
+        <h3 id="inspector-title">Cryptographic Proof Inspector</h3>
+        <button class="modal-close" onclick="closeInspector()" aria-label="Close inspector">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="inspector-meta">
+          <div class="meta-box"><div class="meta-k">File Path</div><div id="insp-path" class="meta-v">&mdash;</div></div>
+          <div class="meta-box"><div class="meta-k">Status</div><div id="insp-status" class="meta-v">&mdash;</div></div>
+          <div class="meta-box"><div class="meta-k">Shannon Entropy</div><div id="insp-entropy" class="meta-v">&mdash;</div></div>
+          <div class="meta-box"><div class="meta-k">Last Updated</div><div id="insp-updated" class="meta-v">&mdash;</div></div>
+        </div>
+        <div id="insp-proof-banner" class="proof-banner">
+          <span id="insp-proof-text">&#10003; CRYPTOGRAPHIC MATCH VERIFIED</span>
+          <span id="insp-classification">BASELINE == CURRENT</span>
+        </div>
+        <div class="hash-compare">
+          <div class="hash-box">
+            <div class="hash-box-head"><span>Baseline SHA-256 (.aegis_vault)</span><button class="copy-btn" onclick="copyHash('baseline', this)">COPY</button></div>
+            <div id="insp-base-hash" class="hash-full">&mdash;</div>
+          </div>
+          <div class="hash-box">
+            <div class="hash-box-head"><span>Current SHA-256 (Workspace)</span><button class="copy-btn" onclick="copyHash('current', this)">COPY</button></div>
+            <div id="insp-curr-hash" class="hash-full">&mdash;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_POINTS = 30;
+    const ENTROPY_THRESHOLD = 7.2;
+    const HISTORY_KEY = "zerolock_telemetry_v2";
+
+    const VIEW_TITLES = {
+      overview: "Dashboard Overview",
+      mechanisms: "Detection Mechanisms",
+      files: "File Integrity Matrix",
+      incidents: "Forensic Incident Timeline",
+      signals: "Behavioral Signals & Heuristics",
+      simulation: "Simulation Lab",
+      architecture: "Zero-Trust Architecture",
+    };
+
+    let entropyHistory = [];
+    let scoreHistory = [];
+    let timeHistory = [];
+    let peakEntropySeen = 0;
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || "null");
+      if (saved && Array.isArray(saved.e) && Array.isArray(saved.s)) {
+        entropyHistory = saved.e.slice(-MAX_POINTS);
+        scoreHistory = saved.s.slice(-MAX_POINTS);
+        timeHistory = Array.isArray(saved.t) ? saved.t.slice(-MAX_POINTS) : [];
+        peakEntropySeen = Number(saved.peak || 0);
+      }
+    } catch {}
+
+    let latestFiles = [];
+    let latestIncidents = [];
+    let overviewFileFilter = "all";
+    let fullFileFilter = "all";
+    let incidentFilter = "all";
+    let inspectedFilePath = null;
+    let lastIncidentSignature = "";
+    let manualButtonLock = null;
+    let hoverIdx = -1;
+
+    function persistHistory() {
+      try {
+        sessionStorage.setItem(HISTORY_KEY, JSON.stringify({
+          e: entropyHistory, s: scoreHistory, t: timeHistory, peak: peakEntropySeen,
+        }));
+      } catch {}
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "--:--:--";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(11, 19) || "--:--:--";
+      return d.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function shortHash(h) {
+      if (!h || typeof h !== "string") return "N/A";
+      return h.slice(0, 12) + "\u2026" + h.slice(-6);
+    }
+
+    const THEME_KEY = "zerolock_theme";
+
+    function isLightTheme() {
+      return document.documentElement.getAttribute("data-theme") === "light";
+    }
+
+    function applyTheme(theme) {
+      const mode = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", mode);
+      try { localStorage.setItem(THEME_KEY, mode); } catch {}
+      const sun = document.getElementById("theme-icon-sun");
+      const moon = document.getElementById("theme-icon-moon");
+      const label = document.getElementById("theme-label");
+      if (sun && moon && label) {
+        sun.style.display = mode === "light" ? "none" : "block";
+        moon.style.display = mode === "light" ? "block" : "none";
+        label.textContent = mode === "light" ? "Dark" : "Light";
+      }
+      if (typeof drawEntropyChart === "function") drawEntropyChart();
+    }
+
+    function toggleTheme() {
+      applyTheme(isLightTheme() ? "dark" : "light");
+    }
+
+    function scoreColor(s) {
+      if (isLightTheme()) {
+        return s >= 70 ? "#e11d48" : s >= 36 ? "#d97706" : "#059669";
+      }
+      return s >= 70 ? "#f43f5e" : s >= 36 ? "#f59e0b" : "#10b981";
+    }
+
+    function statusChipClass(status) {
+      if (status === "RESTORED & VERIFIED") return "chip-verified";
+      if (status === "COMPROMISED") return "chip-compromised";
+      if (status === "SUSPICIOUS") return "chip-suspicious";
+      return "chip-clean";
+    }
+
+    function parseActionMeta(actionText) {
+      const text = String(actionText || "");
+      const signals = [];
+      const sigMatch = text.match(/signals=([^|]+)/i);
+      if (sigMatch) {
+        sigMatch[1].split(",").forEach((s) => {
+          const clean = s.trim();
+          if (clean && clean !== "NONE") signals.push(clean);
+        });
+      }
+      const latMatch = text.match(/(?:detection_latency_ms|latency_ms)=([0-9]+(?:\.[0-9]+)?)/i);
+      const restoredMatch = text.match(/RESTORED=(\d+),\s*REMOVED=(\d+),\s*FAILED=(\d+),\s*DURATION=([0-9.]+ms)/i);
+
+      let summary = text;
+      if (restoredMatch) {
+        summary = `Auto-recovery executed: ${restoredMatch[1]} restored, ${restoredMatch[2]} removed, ${restoredMatch[3]} failed (${restoredMatch[4]})`;
+        if (latMatch) summary += ` · Detect ${latMatch[1]} ms`;
+      } else if (text.includes("STOP_SIMULATION_EVENT_SET")) {
+        const trigMatch = text.match(/trigger=([^|]+)/i);
+        summary = `Containment halted active attack (${trigMatch ? trigMatch[1].trim() : "threshold exceeded"})`;
+        if (latMatch) summary += ` · Detect ${latMatch[1]} ms`;
+      } else if (text.includes("WARNING_LOGGED")) {
+        summary = "Suspicious anomaly logged (below 70-pt containment threshold).";
+      }
+      return { summary, signals };
+    }
+
+    /* =====================================================================
+       SIDEBAR & VIEW NAVIGATION
+       ===================================================================== */
+    function switchView(viewId) {
+      document.querySelectorAll(".view-pane").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById("view-" + viewId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewId);
+      });
+
+      document.getElementById("page-title").textContent = VIEW_TITLES[viewId] || "Dashboard";
+      closeMobileSidebar();
+      if (viewId === "overview") setTimeout(drawEntropyChart, 20);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById("sidebar");
+      const backdrop = document.getElementById("drawer-backdrop");
+      if (window.innerWidth <= 860) {
+        const opening = !sb.classList.contains("mobile-open");
+        sb.classList.toggle("mobile-open", opening);
+        backdrop.classList.toggle("open", opening);
+      } else {
+        sb.classList.toggle("collapsed");
+        setTimeout(drawEntropyChart, 220);
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("mobile-open");
+      document.getElementById("drawer-backdrop").classList.remove("open");
+    }
+
+    /* =====================================================================
+       SHARED OPERATIONS (SAME ENDPOINTS)
+       ===================================================================== */
+    function updateButtonStates(simRunning, simKind) {
+      const topMap = {
+        benign: document.getElementById("btn-benign"),
+        ransomware: document.getElementById("btn-attack"),
+        reset: document.getElementById("btn-reset"),
+      };
+      Object.entries(topMap).forEach(([kind, btn]) => {
+        if (!btn) return;
+        const loading = manualButtonLock === kind || (simRunning && simKind === kind);
+        btn.classList.toggle("is-loading", loading);
+        btn.disabled = Boolean(manualButtonLock) || Boolean(simRunning && kind !== "reset");
+      });
+      document.querySelectorAll("[data-op]").forEach((btn) => {
+        const kind = btn.dataset.op;
+        const loading = manualButtonLock === kind || (simRunning && simKind === kind);
+        btn.classList.toggle("is-loading", loading);
+        btn.disabled = Boolean(manualButtonLock) || Boolean(simRunning && kind !== "reset");
+      });
+    }
+
+    async function triggerAction(endpoint, kind) {
+      manualButtonLock = kind;
+      updateButtonStates(false, null);
+      const msgEl = document.getElementById("status-message");
+      msgEl.textContent = `DISPATCHING ${endpoint}...`;
+
+      if (demoMode) {
+        const payload = demoTriggerAction(kind);
+        msgEl.textContent = payload.message;
+        if (kind === "reset") {
+          entropyHistory = [];
+          scoreHistory = [];
+          timeHistory = [];
+          peakEntropySeen = 0;
+          lastIncidentSignature = "";
+          persistHistory();
+        }
+        await refreshStatus();
+        setTimeout(() => {
+          manualButtonLock = null;
+          updateButtonStates(demoState.simRunning, demoState.simKind);
+        }, 250);
+        return;
+      }
+
+      try {
+        const res = await fetch(endpoint, { method: "POST" });
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (res.status === 404 || res.status === 405 || res.status === 501 || !ct.includes("application/json")) {
+          enableDemoMode();
+          const payload = demoTriggerAction(kind);
+          msgEl.textContent = payload.message;
+          await refreshStatus();
+          return;
+        }
+        let payload = {};
+        try { payload = await res.json(); } catch {}
+        msgEl.textContent = payload.message || (res.ok ? `Executed ${endpoint}` : `HTTP ${res.status}`);
+
+        if (kind === "reset") {
+          entropyHistory = [];
+          scoreHistory = [];
+          timeHistory = [];
+          peakEntropySeen = 0;
+          lastIncidentSignature = "";
+          persistHistory();
+        }
+        await refreshStatus();
+      } catch (err) {
+        msgEl.textContent = `ERROR: ${err && err.message ? err.message : "Network error"}`;
+      } finally {
+        setTimeout(() => {
+          manualButtonLock = null;
+          updateButtonStates(false, null);
+        }, 350);
+      }
+    }
+
+    /* =====================================================================
+       LIVE ENTROPY & THREAT TELEMETRY CHART (WITH HOVER TOOLTIP)
+       ===================================================================== */
+    function drawEntropyChart() {
+      const canvas = document.getElementById("entropy-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 34, padR = 14, padT = 14, padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yE = (e) => padT + plotH - (Math.max(0, Math.min(8, e)) / 8) * plotH;
+      const yS = (s) => padT + plotH - (Math.max(0, Math.min(100, s)) / 100) * plotH;
+
+      const light = isLightTheme();
+      const gridColor = light ? "rgba(148, 163, 184, 0.38)" : "rgba(27, 36, 54, 0.85)";
+      const vGridColor = light ? "rgba(148, 163, 184, 0.22)" : "rgba(27, 36, 54, 0.45)";
+      const axisText = light ? "#475569" : "#64748b";
+      const crimsonHex = light ? "#e11d48" : "#f43f5e";
+      const cyanHex = light ? "#0284c7" : "#38bdf8";
+      const amberStroke = light ? "rgba(217, 119, 6, 0.78)" : "rgba(245, 158, 11, 0.72)";
+      const amberFill = light ? "rgba(217, 119, 6, 0.08)" : "rgba(245, 158, 11, 0.06)";
+      const bgDotStroke = light ? "#f4f7fb" : "#060911";
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = '10px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let g = 0; g <= 8; g += 2) {
+        const y = yE(g);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = axisText;
+        ctx.fillText(g.toFixed(0), padL - 7, y);
+      }
+      ctx.strokeStyle = vGridColor;
+      for (let i = 0; i <= 6; i++) {
+        const x = padL + (plotW * i) / 6;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+      }
+
+      const yThresh = yE(ENTROPY_THRESHOLD);
+      ctx.save();
+      ctx.strokeStyle = crimsonHex;
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yThresh); ctx.lineTo(W - padR, yThresh); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = crimsonHex;
+      ctx.textAlign = "left";
+      ctx.fillText("7.2 b/B THRESHOLD", padL + 6, yThresh - 8);
+
+      const n = entropyHistory.length;
+      if (n === 0) return;
+
+      const xAt = (idx) => n === 1 ? padL + plotW : padL + ((MAX_POINTS - n + idx) / (MAX_POINTS - 1)) * plotW;
+
+      if (scoreHistory.length === n) {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = xAt(i), y = yS(scoreHistory[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = amberStroke;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.lineTo(xAt(n - 1), padT + plotH);
+        ctx.lineTo(xAt(0), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = amberFill;
+        ctx.fill();
+      }
+
+      const latestE = entropyHistory[n - 1];
+      const lineColor = latestE > ENTROPY_THRESHOLD ? crimsonHex : cyanHex;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xAt(i), y = yE(entropyHistory[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, latestE > ENTROPY_THRESHOLD ? "rgba(225, 29, 72, 0.22)" : (light ? "rgba(2, 132, 199, 0.18)" : "rgba(56, 189, 248, 0.22)"));
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.lineTo(xAt(n - 1), padT + plotH);
+      ctx.lineTo(xAt(0), padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      for (let i = 0; i < n; i++) {
+        if (entropyHistory[i] > ENTROPY_THRESHOLD) {
+          ctx.fillStyle = crimsonHex;
+          ctx.beginPath(); ctx.arc(xAt(i), yE(entropyHistory[i]), 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (hoverIdx >= 0 && hoverIdx < n) {
+        const hx = xAt(hoverIdx);
+        ctx.strokeStyle = light ? "rgba(2, 132, 199, 0.5)" : "rgba(56, 189, 248, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
+        ctx.fillStyle = light ? "#0f172a" : "#e2e8f0";
+        ctx.beginPath(); ctx.arc(hx, yE(entropyHistory[hoverIdx]), 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const endX = xAt(n - 1), endY = yE(latestE);
+      ctx.fillStyle = lineColor;
+      ctx.beginPath(); ctx.arc(endX, endY, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = bgDotStroke;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = axisText;
+      ctx.textAlign = "left"; ctx.fillText("-30s", padL, H - 8);
+      ctx.textAlign = "center"; ctx.fillText("-15s", padL + plotW / 2, H - 8);
+      ctx.textAlign = "right"; ctx.fillText("LIVE", W - padR, H - 8);
+    }
+
+    (function bindChartHover() {
+      const canvas = document.getElementById("entropy-canvas");
+      const tip = document.getElementById("chart-tooltip");
+      if (!canvas || !tip) return;
+      canvas.addEventListener("mousemove", (e) => {
+        const n = entropyHistory.length;
+        if (!n) return;
+        const rect = canvas.getBoundingClientRect();
+        const padL = 34, padR = 14;
+        const plotW = rect.width - padL - padR;
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / plotW));
+        const slot = Math.round(ratio * (MAX_POINTS - 1));
+        const idx = slot - (MAX_POINTS - n);
+        if (idx >= 0 && idx < n) {
+          hoverIdx = idx;
+          tip.style.display = "block";
+          tip.innerHTML =
+            `<div>${esc(timeHistory[idx] || "POLL")}</div>` +
+            `<div style="color:var(--cyan)">H = ${entropyHistory[idx].toFixed(4)} b/B</div>` +
+            `<div style="color:var(--amber)">SCORE = ${scoreHistory[idx] ?? 0}/100</div>`;
+          const tx = Math.min(rect.width - 125, Math.max(8, e.clientX - rect.left + 10));
+          const ty = Math.max(8, e.clientY - rect.top - 52);
+          tip.style.left = tx + "px";
+          tip.style.top = ty + "px";
+          drawEntropyChart();
+        }
+      });
+      canvas.addEventListener("mouseleave", () => {
+        hoverIdx = -1;
+        tip.style.display = "none";
+        drawEntropyChart();
+      });
+    })();
+
+    /* =====================================================================
+       SIGNAL MATRIX (SYNCED ON OVERVIEW + SIGNALS TAB)
+       ===================================================================== */
+    function updateSignalMatrix(files, incidents, velocity5s, threatScore, canariesCount, activeSignals) {
+      const hasLiveList = Array.isArray(activeSignals);
+      const liveSet = new Set(hasLiveList ? activeSignals : []);
+      const recentInc = incidents.slice(0, 12);
+      const joinedActions = recentInc.map((i) => String(i.action_taken || "")).join(" ");
+      const joinedPaths = recentInc.map((i) => String(i.file_path || "").toLowerCase()).join(" ");
+
+      const entropyActive = hasLiveList
+        ? liveSet.has("HIGH_ENTROPY") || files.some((f) => typeof f.entropy === "number" && f.entropy > ENTROPY_THRESHOLD)
+        : (files.some((f) => typeof f.entropy === "number" && f.entropy > ENTROPY_THRESHOLD) ||
+           joinedActions.includes("HIGH_ENTROPY") ||
+           recentInc.some((i) => typeof i.entropy === "number" && i.entropy > ENTROPY_THRESHOLD));
+
+      const canaryActive = hasLiveList
+        ? liveSet.has("CANARY_TRIPWIRE")
+        : joinedActions.includes("CANARY_TRIPWIRE");
+
+      const extActive = hasLiveList
+        ? liveSet.has("EXT_MUTATION")
+        : (joinedActions.includes("EXT_MUTATION") ||
+           /\.(locked|enc|crypt|encrypted)\b/.test(joinedPaths) ||
+           joinedPaths.includes("readme_decrypt.txt"));
+
+      const burstIncident = hasLiveList ? liveSet.has("IO_BURST") : joinedActions.includes("IO_BURST");
+      const liveBurst = velocity5s > 15;
+      const burstActive = burstIncident && threatScore >= 36;
+      const burstBenign = !burstActive && (liveBurst || (burstIncident && threatScore > 0));
+
+      let activeCount = 0;
+      const setPair = (idA, txtA, idB, txtB, cls, label) => {
+        const a = document.getElementById(idA), b = document.getElementById(idB);
+        if (a) a.className = "signal-card" + cls;
+        if (b) b.className = "signal-card" + cls;
+        const ta = document.getElementById(txtA), tb = document.getElementById(txtB);
+        if (ta) ta.textContent = label;
+        if (tb) tb.textContent = label;
+      };
+
+      setPair("sig-entropy", "sig-entropy-txt", "fsig-entropy", "fsig-entropy-txt",
+        entropyActive ? " sig-active" : "", entropyActive ? "TRIGGERED · >7.2 b/B" : "NOMINAL");
+      if (entropyActive) activeCount++;
+
+      setPair("sig-canary", "sig-canary-txt", "fsig-canary", "fsig-canary-txt",
+        canaryActive ? " sig-active" : " sig-armed",
+        canaryActive ? "TRIPWIRE FIRED" : `${canariesCount} DECOYS ARMED`);
+      if (canaryActive) activeCount++;
+
+      setPair("sig-ext", "sig-ext-txt", "fsig-ext", "fsig-ext-txt",
+        extActive ? " sig-active" : "", extActive ? "DETECTED (.locked/.enc)" : "NO MUTATIONS");
+      if (extActive) activeCount++;
+
+      setPair("sig-burst", "sig-burst-txt", "fsig-burst", "fsig-burst-txt",
+        burstActive ? " sig-active" : burstBenign ? " sig-burst-benign" : "",
+        burstActive ? `ATTACK BURST (${velocity5s}/5s)` :
+        burstBenign ? `BENIGN BURST (${velocity5s}/5s · <=35)` : `${velocity5s} / 15 EVENTS`);
+      if (burstActive) activeCount++;
+
+      const countEl = document.getElementById("active-sig-count");
+      countEl.textContent = `${activeCount} / 4 ACTIVE`;
+      countEl.style.color = activeCount > 0 ? "var(--crimson)" : "var(--emerald)";
+
+      const navSig = document.getElementById("nav-badge-signals");
+      navSig.textContent = `${activeCount}/4`;
+      navSig.className = "nav-badge" + (activeCount > 0 ? " badge-alert" : " badge-ok");
+    }
+
+    /* =====================================================================
+       FILE INTEGRITY TABLES
+       ===================================================================== */
+    function setFileFilter(filter) {
+      overviewFileFilter = filter;
+      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
+      renderAllFileTables();
+    }
+
+    function setFullFileFilter(filter) {
+      fullFileFilter = filter;
+      document.querySelectorAll("[data-filter-full]").forEach((b) => b.classList.toggle("active", b.dataset.filterFull === filter));
+      renderAllFileTables();
+    }
+
+    function buildFileRows(list, includeUpdated) {
+      if (!list.length) {
+        return `<tr><td colspan="${includeUpdated ? 5 : 4}" class="empty-state">NO FILES MATCH FILTER</td></tr>`;
+      }
+      return list.map((f) => {
+        const path = String(f.file_path || "");
+        const ent = typeof f.entropy === "number" && Number.isFinite(f.entropy) ? f.entropy : null;
+        const entPct = ent !== null ? Math.max(0, Math.min(100, (ent / 8) * 100)) : 0;
+        const entHigh = ent !== null && ent > ENTROPY_THRESHOLD;
+        const entBarClass = entHigh ? "high" : ent !== null && ent > 6.2 ? "warn" : "";
+        const status = f.status || "CLEAN";
+        const canaryTag = f.is_canary ? '<span class="tag-canary">CANARY</span>' : "";
+        const matched = Boolean(f.sha256_match);
+
+        return `
+          <tr onclick="openInspector(${esc(JSON.stringify(path))})" title="Click to inspect full 64-char SHA-256 proof">
+            <td><div class="file-path-cell"><span>${esc(path)}</span>${canaryTag}</div></td>
+            <td>
+              <div class="entropy-cell">
+                <span class="entropy-num ${entHigh ? "high" : ""}">${ent !== null ? ent.toFixed(4) : "N/A"}</span>
+                <div class="entropy-bar">
+                  <div class="entropy-bar-fill ${entBarClass}" style="width:${entPct.toFixed(1)}%"></div>
+                  <div class="entropy-threshold-tick" title="7.2 b/B"></div>
+                </div>
+              </div>
+            </td>
+            <td><span class="status-chip ${statusChipClass(status)}">${esc(status)}</span></td>
+            <td>
+              <div class="hash-cell">
+                <span class="${matched ? "match-ok" : "match-bad"}">${matched ? "&#10003; MATCH" : "&#10005; MISMATCH"}</span>
+                <span class="hash-prefix">${esc(shortHash(f.current_sha256))}</span>
+                <span class="inspect-hint">PROOF &#8599;</span>
+              </div>
+            </td>
+            ${includeUpdated ? `<td class="mono" style="color:var(--text-muted);font-size:0.69rem">${esc(fmtTime(f.last_updated))}</td>` : ""}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAllFileTables() {
+      const files = Array.isArray(latestFiles) ? latestFiles : [];
+      const canaryCount = files.filter((f) => Boolean(f.is_canary)).length;
+      const verifiedCount = files.filter((f) => f.status === "RESTORED & VERIFIED").length;
+      const cleanCount = files.filter((f) => f.status === "CLEAN").length;
+
+      document.getElementById("fc-all").textContent = files.length;
+      document.getElementById("fc-canary").textContent = canaryCount;
+      document.getElementById("fc-verified").textContent = verifiedCount;
+      document.getElementById("fcf-all").textContent = files.length;
+      document.getElementById("fcf-canary").textContent = canaryCount;
+      document.getElementById("fcf-verified").textContent = verifiedCount;
+      document.getElementById("fcf-clean").textContent = cleanCount;
+
+      const ovFiltered = files.filter((f) => {
+        if (overviewFileFilter === "canary") return Boolean(f.is_canary);
+        if (overviewFileFilter === "verified") return f.status === "RESTORED & VERIFIED";
+        return true;
+      });
+      document.getElementById("files-tbody-overview").innerHTML = buildFileRows(ovFiltered, false);
+
+      const q = (document.getElementById("file-search")?.value || "").trim().toLowerCase();
+      const fullFiltered = files.filter((f) => {
+        if (fullFileFilter === "canary" && !f.is_canary) return false;
+        if (fullFileFilter === "verified" && f.status !== "RESTORED & VERIFIED") return false;
+        if (fullFileFilter === "clean" && f.status !== "CLEAN") return false;
+        if (q) {
+          const hay = `${f.file_path} ${f.baseline_sha256} ${f.current_sha256} ${f.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById("files-tbody-full").innerHTML = buildFileRows(fullFiltered, true);
+    }
+
+    /* =====================================================================
+       FORENSIC TIMELINES
+       ===================================================================== */
+    function setIncidentFilter(filter) {
+      incidentFilter = filter;
+      document.querySelectorAll("[data-inc-filter]").forEach((b) => b.classList.toggle("active", b.dataset.incFilter === filter));
+      renderAllTimelines();
+    }
+
+    function buildTimelineHtml(items) {
+      if (!items.length) {
+        return '<div class="empty-state">TELEMETRY NOMINAL &middot; NO INCIDENTS LOGGED</div>';
+      }
+      return items.map((inc) => {
+        const score = Number(inc.threat_score || 0);
+        const evType = String(inc.event_type || "EVENT");
+        const isContainment = evType === "CONTAINMENT";
+        const isCritical = !isContainment && score >= 70;
+        const sevClass = isContainment ? "sev-containment" : isCritical ? "sev-critical" : "";
+        const trigClass = isContainment ? "trig-containment" : isCritical ? "trig-critical" : "";
+        const entStr = typeof inc.entropy === "number" && Number.isFinite(inc.entropy) ? inc.entropy.toFixed(4) : "N/A";
+        const parsed = parseActionMeta(inc.action_taken);
+        const tagsHtml = parsed.signals.length
+          ? `<div class="tl-tags">${parsed.signals.map((s) => `<span class="tl-tag">${esc(s)}</span>`).join("")}</div>`
+          : "";
+        return `
+          <div class="tl-item ${sevClass}">
+            <div class="tl-head">
+              <div class="tl-left">
+                <span class="tl-time">${esc(fmtTime(inc.timestamp))}</span>
+                <span class="tl-trigger ${trigClass}">${esc(evType)}</span>
+              </div>
+              <span class="tl-score" style="color:${scoreColor(score)}">SCORE ${esc(score)}</span>
+            </div>
+            <div class="tl-file">${esc(inc.file_path || "N/A")} <span style="color:var(--text-muted)">(H=${esc(entStr)})</span></div>
+            <div class="tl-summary">${esc(parsed.summary)}</div>
+            ${tagsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAllTimelines() {
+      const list = Array.isArray(latestIncidents) ? latestIncidents : [];
+      document.getElementById("incident-count-overview").textContent = `${list.length} ${list.length === 1 ? "EVENT" : "EVENTS"}`;
+      document.getElementById("timeline-overview").innerHTML = buildTimelineHtml(list.slice(0, 12));
+
+      const filtered = list.filter((inc) => {
+        const s = Number(inc.threat_score || 0);
+        if (incidentFilter === "containment") return inc.event_type === "CONTAINMENT";
+        if (incidentFilter === "critical") return s >= 70;
+        if (incidentFilter === "suspicious") return s >= 36 && s < 70;
+        return true;
+      });
+      document.getElementById("timeline-full").innerHTML = buildTimelineHtml(filtered);
+    }
+
+    function exportIncidentsJson() {
+      const blob = new Blob([JSON.stringify(latestIncidents, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "zerolock_incidents.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       CRYPTOGRAPHIC PROOF INSPECTOR MODAL
+       ===================================================================== */
+    function renderDiffHash(baseHash, currHash) {
+      const a = String(baseHash || "N/A"), b = String(currHash || "N/A");
+      if (a === b) return esc(b);
+      let out = "";
+      for (let i = 0; i < b.length; i++) {
+        out += a[i] === b[i] ? esc(b[i]) : `<span class="diff-bad">${esc(b[i])}</span>`;
+      }
+      return out;
+    }
+
+    function updateInspectorContent() {
+      if (!inspectedFilePath) return;
+      const f = latestFiles.find((x) => x.file_path === inspectedFilePath);
+      if (!f) return;
+
+      document.getElementById("insp-path").textContent = f.file_path || "\u2014";
+      document.getElementById("insp-status").textContent = f.status || "CLEAN";
+      document.getElementById("insp-entropy").textContent = typeof f.entropy === "number" ? `${f.entropy.toFixed(4)} b/B` : "N/A";
+      document.getElementById("insp-updated").textContent = fmtTime(f.last_updated);
+
+      const matched = Boolean(f.sha256_match);
+      const banner = document.getElementById("insp-proof-banner");
+      banner.className = "proof-banner" + (matched ? "" : " mismatch");
+      document.getElementById("insp-proof-text").textContent = matched ? "\u2713 CRYPTOGRAPHIC MATCH VERIFIED" : "\u2715 HASH MISMATCH DETECTED";
+      document.getElementById("insp-classification").textContent = matched ? "BASELINE == CURRENT" : "INTEGRITY VIOLATION";
+
+      document.getElementById("insp-base-hash").textContent = f.baseline_sha256 || "N/A";
+      document.getElementById("insp-curr-hash").innerHTML = renderDiffHash(f.baseline_sha256, f.current_sha256);
+    }
+
+    function openInspector(filePath) {
+      inspectedFilePath = filePath;
+      updateInspectorContent();
+      document.getElementById("inspector-backdrop").classList.add("open");
+    }
+
+    function closeInspector() {
+      inspectedFilePath = null;
+      document.getElementById("inspector-backdrop").classList.remove("open");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "inspector-backdrop") closeInspector();
+    }
+
+    async function copyHash(which, btn) {
+      const text = document.getElementById(which === "baseline" ? "insp-base-hash" : "insp-curr-hash").textContent;
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        btn.textContent = "COPIED";
+      } catch {
+        btn.textContent = "SELECT";
+      }
+      setTimeout(() => { btn.textContent = "COPY"; }, 1200);
+    }
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInspector(); });
+
+    /* =====================================================================
+       PIPELINE UPDATER
+       ===================================================================== */
+    function updatePipeline(badge, velocity5s, integrityPct, totalFiles) {
+      const n1 = document.getElementById("pipe-node-1");
+      const n2 = document.getElementById("pipe-node-2");
+      const n3 = document.getElementById("pipe-node-3");
+      const c1 = document.getElementById("pipe-conn-1");
+      const c2 = document.getElementById("pipe-conn-2");
+
+      n1.className = "pipe-node"; n2.className = "pipe-node"; n3.className = "pipe-node";
+      c1.className = "pipe-connector"; c2.className = "pipe-connector";
+
+      document.getElementById("pipe-sub-1").textContent = `${totalFiles} tracked · .\\monitored_workspace\\`;
+      document.getElementById("pipe-status-1").textContent = `${velocity5s} EV/5S`;
+
+      if (badge === "CONTAINED") {
+        n1.classList.add("node-alert"); n2.classList.add("node-alert"); n3.classList.add("node-verified");
+        c1.classList.add("conn-alert"); c2.classList.add("conn-alert");
+        document.getElementById("pipe-status-2").textContent = "CONTAINING";
+        document.getElementById("pipe-status-3").textContent = "RESTORING";
+      } else if (badge === "VERIFIED") {
+        n2.classList.add("node-verified"); n3.classList.add("node-verified");
+        c1.classList.add("conn-verified"); c2.classList.add("conn-verified");
+        document.getElementById("pipe-status-2").textContent = "VERIFIED";
+        document.getElementById("pipe-status-3").textContent = `MATCH ${integrityPct.toFixed(0)}%`;
+      } else {
+        document.getElementById("pipe-status-2").textContent = "ARMED";
+        document.getElementById("pipe-status-3").textContent = `LOCKED ${integrityPct.toFixed(0)}%`;
+      }
+    }
+
+    /* =====================================================================
+       DETECTION MECHANISMS DEDICATED VIEW RENDERER
+       ===================================================================== */
+    function renderDetectionMechanisms(files, incidents, velocity5s, threatScore, falsePositives, sampleE, activeSignals) {
+      const hasLiveList = Array.isArray(activeSignals);
+      const liveSet = new Set(hasLiveList ? activeSignals : []);
+      const recentInc = incidents.slice(0, 20);
+      const joinedActions = recentInc.map((i) => String(i.action_taken || "")).join(" ");
+
+      const entropyTriggered = hasLiveList
+        ? liveSet.has("HIGH_ENTROPY") || files.some((f) => typeof f.entropy === "number" && f.entropy > ENTROPY_THRESHOLD)
+        : (files.some((f) => typeof f.entropy === "number" && f.entropy > ENTROPY_THRESHOLD) ||
+           joinedActions.includes("HIGH_ENTROPY") ||
+           recentInc.some((i) => typeof i.entropy === "number" && i.entropy > ENTROPY_THRESHOLD));
+      const canaryTriggered = hasLiveList
+        ? liveSet.has("CANARY_TRIPWIRE")
+        : joinedActions.includes("CANARY_TRIPWIRE");
+      const extEvents = incidents.filter((inc) => {
+        const p = String(inc.file_path || "").toLowerCase();
+        const a = String(inc.action_taken || "");
+        return a.includes("EXT_MUTATION") || /\.(locked|enc|crypt|encrypted)\b/.test(p) || p.includes("readme_decrypt.txt");
+      });
+      const extTriggered = hasLiveList ? liveSet.has("EXT_MUTATION") : extEvents.length > 0;
+      const burstFlagged = velocity5s > 15 || (hasLiveList ? liveSet.has("IO_BURST") : joinedActions.includes("IO_BURST"));
+      const burstAttack = (hasLiveList ? liveSet.has("IO_BURST") : joinedActions.includes("IO_BURST")) && threatScore >= 36;
+
+      let triggeredCount = 0;
+      if (entropyTriggered) triggeredCount++;
+      if (canaryTriggered) triggeredCount++;
+      if (extTriggered) triggeredCount++;
+      if (burstAttack) triggeredCount++;
+
+      // Hero pills & sidebar badge
+      const trigPill = document.getElementById("mech-triggered-pill");
+      if (trigPill) {
+        trigPill.textContent = `${triggeredCount} SIGNAL${triggeredCount === 1 ? "" : "S"} TRIGGERED`;
+        trigPill.className = "mech-pill " + (triggeredCount > 0 ? "pill-alert" : "pill-cyan");
+      }
+      const fpPill = document.getElementById("mech-fp-pill");
+      if (fpPill) {
+        fpPill.textContent = `${falsePositives} FALSE POSITIVE${falsePositives === 1 ? "" : "S"}`;
+        fpPill.className = "mech-pill " + (falsePositives === 0 ? "pill-ok" : "pill-alert");
+      }
+      const navMech = document.getElementById("nav-badge-mechanisms");
+      if (navMech) {
+        navMech.textContent = "4/4";
+        navMech.className = "nav-badge " + (triggeredCount > 0 ? "badge-alert" : "badge-ok");
+      }
+
+      // 1. Shannon Entropy Analyzer
+      const entCard = document.getElementById("mech-card-entropy");
+      const entBadge = document.getElementById("mech-badge-entropy");
+      if (entCard && entBadge) {
+        entCard.classList.toggle("mech-triggered", entropyTriggered);
+        entBadge.className = "status-chip " + (entropyTriggered ? "chip-compromised" : "chip-clean");
+        entBadge.textContent = entropyTriggered ? "TRIGGERED" : "NOMINAL";
+      }
+      const peakVal = Math.max(peakEntropySeen, sampleE || 0);
+      const peakEl = document.getElementById("mech-peak-entropy");
+      if (peakEl) peakEl.textContent = `PEAK: ${peakVal.toFixed(4)} / 8.0000 b/B`;
+      const liveDistFill = document.getElementById("mech-live-dist-fill");
+      const liveDistVal = document.getElementById("mech-live-dist-val");
+      if (liveDistFill && liveDistVal) {
+        const pct = Math.max(0, Math.min(100, ((sampleE || 0) / 8) * 100));
+        liveDistFill.style.width = `${pct.toFixed(1)}%`;
+        liveDistFill.style.background = (sampleE || 0) > ENTROPY_THRESHOLD ? "var(--crimson)" : "var(--cyan)";
+        liveDistVal.textContent = (sampleE || 0).toFixed(4);
+      }
+      const entCountEl = document.getElementById("mech-ent-file-count");
+      if (entCountEl) entCountEl.textContent = `${files.length} FILES`;
+      const metersEl = document.getElementById("mech-entropy-meters");
+      if (metersEl) {
+        if (!files.length) {
+          metersEl.innerHTML = '<div class="empty-state" style="padding:14px;">No tracked files yet.</div>';
+        } else {
+          const sorted = files.slice().sort((a, b) => (Number(b.entropy || 0) - Number(a.entropy || 0)));
+          metersEl.innerHTML = sorted.map((f) => {
+            const e = typeof f.entropy === "number" && Number.isFinite(f.entropy) ? f.entropy : 0;
+            const pct = Math.max(0, Math.min(100, (e / 8) * 100));
+            const high = e > ENTROPY_THRESHOLD;
+            const cls = high ? "high" : e > 6.2 ? "warn" : "";
+            return `<div class="mf-row">
+              <span class="mf-name" title="${esc(f.file_path)}">${esc(f.file_path)}</span>
+              <div class="entropy-bar"><div class="entropy-bar-fill ${cls}" style="width:${pct.toFixed(1)}%"></div><div class="entropy-threshold-tick"></div></div>
+              <span style="text-align:right;color:${high ? "var(--crimson)" : "var(--text-secondary)"}">${e.toFixed(4)}</span>
+            </div>`;
+          }).join("");
+        }
+      }
+
+      // 2. Canary Decoy Tripwire
+      const canCard = document.getElementById("mech-card-canary");
+      const canBadge = document.getElementById("mech-badge-canary");
+      if (canCard && canBadge) {
+        canCard.classList.toggle("mech-triggered", canaryTriggered);
+        canBadge.className = "status-chip " + (canaryTriggered ? "chip-compromised" : "chip-suspicious");
+        canBadge.textContent = canaryTriggered ? "TRIPWIRE FIRED" : "ARMED";
+      }
+      const canaryFiles = files.filter((f) => Boolean(f.is_canary));
+      const canSummary = document.getElementById("mech-canary-summary");
+      if (canSummary) {
+        canSummary.textContent = canaryTriggered
+          ? "TRIPWIRE TRIGGERED"
+          : `${canaryFiles.length} DECOY${canaryFiles.length === 1 ? "" : "S"} ARMED`;
+      }
+      const canList = document.getElementById("mech-canary-list");
+      if (canList && canaryFiles.length) {
+        canList.innerHTML = canaryFiles.map((c) => {
+          const hit = canaryTriggered && recentInc.some((i) => String(i.file_path || "").includes(c.file_path) && String(i.action_taken || "").includes("CANARY_TRIPWIRE"));
+          const status = c.status || "CLEAN";
+          const chipCls = hit ? "chip-compromised" : status === "RESTORED & VERIFIED" ? "chip-verified" : "chip-suspicious";
+          const chipTxt = hit ? "TRIGGERED" : status === "RESTORED & VERIFIED" ? "RESTORED & VERIFIED" : "ARMED · UNTOUCHED";
+          const entStr = typeof c.entropy === "number" ? c.entropy.toFixed(4) : "N/A";
+          const shaTxt = c.sha256_match ? "SHA-256 MATCH ✓" : "SHA-256 MISMATCH ✕";
+          return `<div class="canary-item ${hit ? "triggered" : ""}">
+            <div>
+              <div class="canary-name">${esc(c.file_path)}</div>
+              <div class="canary-meta">H=${esc(entStr)} b/B · ${esc(shaTxt)} · Hidden decoy</div>
+            </div>
+            <span class="status-chip ${chipCls}">${esc(chipTxt)}</span>
+          </div>`;
+        }).join("");
+      }
+
+      // 3. Extension Mutation Detector
+      const extCard = document.getElementById("mech-card-ext");
+      const extBadge = document.getElementById("mech-badge-ext");
+      if (extCard && extBadge) {
+        extCard.classList.toggle("mech-triggered", extTriggered);
+        extBadge.className = "status-chip " + (extTriggered ? "chip-compromised" : "chip-clean");
+        extBadge.textContent = extTriggered ? `${extEvents.length} DETECTED` : "CLEAN";
+      }
+      const extCount = document.getElementById("mech-ext-count");
+      if (extCount) extCount.textContent = `${extEvents.length} DETECTED`;
+      const extBox = document.getElementById("mech-ext-events");
+      if (extBox) {
+        if (!extEvents.length) {
+          extBox.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:12px;">No malicious extension mutations detected.</div>';
+        } else {
+          extBox.innerHTML = extEvents.slice(0, 8).map((ev) => `
+            <div class="ext-ev-row">
+              <span style="color:var(--crimson);font-weight:700;">${esc(fmtTime(ev.timestamp))}</span>
+              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ev.file_path)}">${esc(ev.file_path)}</span>
+              <span style="color:var(--crimson);">SCORE ${esc(ev.threat_score)}</span>
+            </div>
+          `).join("");
+        }
+      }
+
+      // 4. 5s I/O Velocity Burst Monitor
+      const velCard = document.getElementById("mech-card-vel");
+      const velBadge = document.getElementById("mech-badge-vel");
+      if (velCard && velBadge) {
+        velCard.classList.toggle("mech-triggered", burstAttack);
+        if (burstAttack) {
+          velBadge.className = "status-chip chip-compromised";
+          velBadge.textContent = "ATTACK BURST";
+        } else if (burstFlagged) {
+          velBadge.className = "status-chip chip-suspicious";
+          velBadge.textContent = "BENIGN BURST";
+        } else {
+          velBadge.className = "status-chip chip-clean";
+          velBadge.textContent = "NOMINAL";
+        }
+      }
+      const velCountEl = document.getElementById("mech-vel-count");
+      if (velCountEl) velCountEl.textContent = `${velocity5s} / 15`;
+      const velRateEl = document.getElementById("mech-vel-rate");
+      if (velRateEl) velRateEl.textContent = `${(velocity5s / 5).toFixed(2)} ev/s`;
+      const velFpEl = document.getElementById("mech-vel-fp");
+      if (velFpEl) {
+        velFpEl.textContent = falsePositives;
+        velFpEl.style.color = falsePositives === 0 ? "var(--emerald)" : "var(--crimson)";
+      }
+      const velFill = document.getElementById("mech-vel-fill");
+      if (velFill) {
+        const pct = Math.max(0, Math.min(100, (velocity5s / 20) * 100));
+        velFill.style.width = `${pct.toFixed(1)}%`;
+        velFill.style.background = burstAttack ? "var(--crimson)" : velocity5s > 15 ? "var(--amber)" : "var(--emerald)";
+      }
+    }
+
+    /* =====================================================================
+       MAIN 1-SECOND TELEMETRY POLL LOOP
+       ===================================================================== */
+    /* =====================================================================
+       AUTOMATIC BROWSER DEMO MODE (VERCEL / STATIC HOSTING FALLBACK)
+       Activates only when /api/status is unavailable; local FastAPI always takes priority.
+       ===================================================================== */
+    let demoMode = false;
+    let apiFailures = 0;
+    let demoTimers = [];
+
+    const DEMO_BASELINES = [
+      { file_path: ".sys_canary_keys.xlsx", baseline_sha256: "0711ce417d821596ab7636c3c8d0b6d83f557b65a6649e5897ad46615d5b6e5c", entropy: 5.3013, is_canary: true },
+      { file_path: ".vault_credentials.docx", baseline_sha256: "ad58b5a020a6ccfb612fe18dc48606589235cba95ebabf37a55c3b51cf372803", entropy: 5.3971, is_canary: true },
+      { file_path: "client_contracts.pdf", baseline_sha256: "b64a6a38d9f92481b5c88748389ec5929e970bb91177db212dbc9a1bb60ab044", entropy: 5.2551, is_canary: false },
+      { file_path: "design_specs.png", baseline_sha256: "e29b514bba703779585df1eed3595b36b5c37e10e41154729a87c298ecf4020c", entropy: 3.2768, is_canary: false },
+      { file_path: "payroll_2026.xlsx", baseline_sha256: "1b156c6d18dfd1358a0d84ad3f35456c96f6353e65928775a68d035e96af751f", entropy: 5.2376, is_canary: false },
+      { file_path: "q4_budget.csv", baseline_sha256: "beafbc62b70e6db3ef0a9aab1ddeae35ac6d3b419a1f933ef664c19e7101fc85", entropy: 5.0230, is_canary: false },
+    ];
+
+    function makeDemoFiles() {
+      const now = new Date().toISOString();
+      return DEMO_BASELINES.map((f) => ({
+        file_path: f.file_path,
+        baseline_sha256: f.baseline_sha256,
+        current_sha256: f.baseline_sha256,
+        sha256_match: true,
+        entropy: f.entropy,
+        is_canary: f.is_canary,
+        status: "CLEAN",
+        last_updated: now,
+      }));
+    }
+
+    function pseudoHash(seed) {
+      let h = "";
+      let x = 2166136261 ^ seed;
+      for (let i = 0; i < 64; i++) {
+        x = Math.imul(x ^ (x >>> 15), 2246822507 ^ i);
+        h += ((x >>> 0) % 16).toString(16);
+      }
+      return h;
+    }
+
+    const demoState = {
+      files: makeDemoFiles(),
+      incidents: [],
+      nextIncId: 1,
+      systemState: "PROTECTED",
+      stateBadge: "PROTECTED",
+      threatScore: 0,
+      activeSignals: [],
+      cooldownActive: false,
+      latencyMs: null,
+      falsePositives: 0,
+      velocity5s: 0,
+      simRunning: false,
+      simKind: null,
+      message: "DEMO MODE · Interactive browser simulation active (run locally with FastAPI for live OS watching).",
+    };
+
+    function clearDemoTimers() {
+      while (demoTimers.length) clearTimeout(demoTimers.pop());
+    }
+
+    function enableDemoMode() {
+      if (demoMode) return;
+      demoMode = true;
+      const footerSide = document.querySelector(".side-footer-text");
+      if (footerSide) footerSide.textContent = "DEMO MODE · STATIC UI";
+    }
+
+    function demoStatusSnapshot() {
+      const total = demoState.files.length;
+      const matched = demoState.files.filter((f) => f.sha256_match).length;
+      const compromised = demoState.files.filter((f) => f.status === "COMPROMISED").length;
+      const restored = demoState.files.filter((f) => f.status === "RESTORED & VERIFIED").length;
+      const canaries = demoState.files.filter((f) => f.is_canary).length;
+      const pct = total ? Math.round((matched / total) * 1000) / 10 : 100.0;
+      const velScore = demoState.velocity5s > 15 ? 20 : 0;
+      return {
+        system_state: demoState.systemState,
+        state_badge: demoState.stateBadge,
+        containment_active: demoState.stateBadge === "CONTAINED",
+        threat_score: Math.min(100, Math.max(demoState.threatScore, velScore)),
+        active_signals: demoState.activeSignals.slice(),
+        cooldown_active: demoState.cooldownActive,
+        detection_latency_ms: demoState.latencyMs,
+        false_positives: demoState.falsePositives,
+        recovery_integrity_pct: pct,
+        metrics: {
+          files_protected: total,
+          canaries_active: canaries,
+          compromised_files: compromised,
+          suspicious_files: 0,
+          restored_files: restored,
+          total_incidents: demoState.incidents.length,
+          velocity_events_5s: demoState.velocity5s,
+          simulation_running: demoState.simRunning,
+          simulation_kind: demoState.simKind,
+        },
+        last_action_message: demoState.message,
+        files: demoState.files.map((f) => Object.assign({}, f)),
+        incidents: demoState.incidents.slice(0, 50),
+      };
+    }
+
+    function demoTriggerAction(kind) {
+      clearDemoTimers();
+      const nowIso = () => new Date().toISOString();
+
+      if (kind === "reset") {
+        demoState.files = makeDemoFiles();
+        demoState.incidents = [];
+        demoState.systemState = "PROTECTED";
+        demoState.stateBadge = "PROTECTED";
+        demoState.threatScore = 0;
+        demoState.activeSignals = [];
+        demoState.cooldownActive = false;
+        demoState.latencyMs = null;
+        demoState.falsePositives = 0;
+        demoState.velocity5s = 0;
+        demoState.simRunning = false;
+        demoState.simKind = null;
+        demoState.message = "DEMO MODE · Sandbox reset: 6 baseline file(s) restored, incidents cleared, status PROTECTED.";
+        return { started: true, message: demoState.message };
+      }
+
+      if (kind === "benign") {
+        demoState.simRunning = true;
+        demoState.simKind = "benign";
+        demoState.velocity5s = 20;
+        demoState.message = "DEMO MODE · Running benign bulk export (20 low-entropy reports)...";
+        const existingBulk = new Set(demoState.files.map((f) => f.file_path));
+        for (let i = 1; i <= 20; i++) {
+          const isTxt = i % 2 === 1;
+          const num = String(i).padStart(2, "0");
+          const p = isTxt
+            ? `bulk_exports/weekly_ops_report_${num}_verified.txt`
+            : `bulk_exports/department_metrics_${num}_verified.csv`;
+          if (!existingBulk.has(p)) {
+            const h = pseudoHash(1000 + i);
+            demoState.files.push({
+              file_path: p,
+              baseline_sha256: h,
+              current_sha256: h,
+              sha256_match: true,
+              entropy: Number((4.68 + ((i * 7) % 10) * 0.005).toFixed(4)),
+              is_canary: false,
+              status: "CLEAN",
+              last_updated: nowIso(),
+            });
+          }
+        }
+        demoTimers.push(setTimeout(() => {
+          demoState.simRunning = false;
+          demoState.simKind = null;
+          demoState.message = "DEMO MODE · Benign bulk test completed: 20 created, 20 renamed (0 false positives).";
+        }, 1200));
+        demoTimers.push(setTimeout(() => { demoState.velocity5s = 0; }, 5000));
+        return { started: true, message: demoState.message };
+      }
+
+      if (kind === "ransomware") {
+        const latency = Number((16.5 + Math.random() * 9.5).toFixed(2));
+        demoState.simRunning = true;
+        demoState.simKind = "ransomware";
+        demoState.systemState = "ATTACK CONTAINED";
+        demoState.stateBadge = "CONTAINED";
+        demoState.threatScore = 100;
+        demoState.activeSignals = ["CANARY_TRIPWIRE", "HIGH_ENTROPY", "EXT_MUTATION"];
+        demoState.cooldownActive = false;
+        demoState.latencyMs = latency;
+        demoState.velocity5s = 12;
+        demoState.message = "DEMO MODE · Ransomware detected! Containment active, restoring from .aegis_vault...";
+
+        const targets = ["client_contracts.pdf", ".sys_canary_keys.xlsx"];
+        demoState.files.forEach((f) => {
+          if (targets.includes(f.file_path)) {
+            f.status = "COMPROMISED";
+            f.current_sha256 = pseudoHash(Math.floor(Math.random() * 999999));
+            f.sha256_match = false;
+            f.entropy = f.file_path.includes("canary") ? 7.9312 : 7.9124;
+            f.last_updated = nowIso();
+          }
+        });
+
+        demoState.incidents.unshift({
+          id: demoState.nextIncId++,
+          timestamp: nowIso(),
+          event_type: "CONTAINMENT",
+          file_path: "*workspace*",
+          entropy: null,
+          threat_score: 100,
+          action_taken: `STOP_SIMULATION_EVENT_SET | trigger=MOVED on .sys_canary_keys.xlsx (score=100) | detection_latency_ms=${latency}`,
+        });
+        demoState.incidents.unshift({
+          id: demoState.nextIncId++,
+          timestamp: nowIso(),
+          event_type: "MOVED",
+          file_path: ".sys_canary_keys.xlsx -> .sys_canary_keys.xlsx.locked",
+          entropy: 7.9312,
+          threat_score: 100,
+          action_taken: `RECOVERY_TRIGGERED (RESTORED=2, REMOVED=2, FAILED=0, DURATION=54.20ms) | latency_ms=${latency} | signals=CANARY_TRIPWIRE(+55), HIGH_ENTROPY(+40:7.9312>7.2), EXT_MUTATION(+30)`,
+        });
+
+        // Complete verified recovery after ~1.6s, then 5s cooldown reset
+        demoTimers.push(setTimeout(() => {
+          demoState.files.forEach((f) => {
+            if (targets.includes(f.file_path)) {
+              const orig = DEMO_BASELINES.find((b) => b.file_path === f.file_path);
+              f.status = "RESTORED & VERIFIED";
+              f.current_sha256 = orig ? orig.baseline_sha256 : f.baseline_sha256;
+              f.sha256_match = true;
+              f.entropy = orig ? orig.entropy : 5.2551;
+              f.last_updated = nowIso();
+            }
+          });
+          demoState.systemState = "RESTORED & VERIFIED";
+          demoState.stateBadge = "VERIFIED";
+          demoState.cooldownActive = true;
+          demoState.simRunning = false;
+          demoState.simKind = null;
+          demoState.velocity5s = 0;
+          demoState.message = "DEMO MODE · Recovery verified (SHA-256 Match ✓). Cooling down threat score in 5s...";
+        }, 1600));
+
+        demoTimers.push(setTimeout(() => {
+          demoState.threatScore = 0;
+          demoState.activeSignals = [];
+          demoState.cooldownActive = false;
+          demoState.message = "DEMO MODE · Cooldown complete: Threat Score reset to 0 (RESTORED & VERIFIED preserved).";
+        }, 6600));
+
+        return { started: true, message: demoState.message };
+      }
+
+      return { started: false, message: "Unknown action." };
+    }
+
+    async function refreshStatus() {
+      try {
+        let data;
+        if (demoMode) {
+          data = demoStatusSnapshot();
+        } else {
+          const res = await fetch("/api/status", { cache: "no-store" });
+          const ct = (res.headers.get("content-type") || "").toLowerCase();
+          if (!res.ok) {
+            if (res.status === 404 || res.status === 405 || res.status === 501) {
+              enableDemoMode();
+              data = demoStatusSnapshot();
+            } else {
+              return;
+            }
+          } else if (!ct.includes("application/json")) {
+            enableDemoMode();
+            data = demoStatusSnapshot();
+          } else {
+            apiFailures = 0;
+            data = await res.json();
+          }
+        }
+
+        const m = data.metrics || {};
+        const files = Array.isArray(data.files) ? data.files : [];
+        const incidents = Array.isArray(data.incidents) ? data.incidents : [];
+        latestFiles = files;
+        latestIncidents = incidents;
+
+        const badge = data.state_badge || "PROTECTED";
+        const postureLabel =
+          badge === "CONTAINED" ? "ATTACK CONTAINED" :
+          badge === "VERIFIED" ? "RESTORED & VERIFIED" : "SYSTEM PROTECTED";
+
+        const threatScore = Math.max(0, Math.min(100, Number(data.threat_score || 0)));
+        const integrityPct = typeof data.recovery_integrity_pct === "number" ? data.recovery_integrity_pct : 100.0;
+        const velocity5s = Number(m.velocity_events_5s || 0);
+        const totalFiles = Number(m.files_protected ?? files.length);
+        const canariesCount = Number(m.canaries_active ?? files.filter((f) => f.is_canary).length);
+        const falsePositives = Number(data.false_positives || 0);
+
+        // Topbar posture + threat meter
+        const postureEl = document.getElementById("posture-badge");
+        postureEl.className = "posture-badge posture-" + badge;
+        document.getElementById("posture-text").textContent = postureLabel;
+        document.getElementById("threat-score-num").textContent = `${threatScore} / 100`;
+        document.getElementById("side-score-txt").textContent = `${threatScore}/100`;
+        const fill = document.getElementById("threat-meter-fill");
+        fill.style.width = `${threatScore}%`;
+        fill.style.backgroundColor = scoreColor(threatScore);
+
+        // Sidebar live badges & dot
+        document.getElementById("nav-badge-files").textContent = totalFiles;
+        const navInc = document.getElementById("nav-badge-incidents");
+        navInc.textContent = incidents.length;
+        navInc.className = "nav-badge" + (incidents.length > 0 ? " badge-alert" : "");
+        const dot = document.getElementById("side-live-dot");
+        dot.style.background = badge === "CONTAINED" ? "var(--crimson)" : badge === "VERIFIED" ? "var(--cyan)" : "var(--emerald)";
+        dot.style.boxShadow = `0 0 8px ${dot.style.background}`;
+
+        if (!manualButtonLock) {
+          updateButtonStates(Boolean(m.simulation_running), m.simulation_kind || null);
+        }
+
+        // Pipeline + KPIs
+        updatePipeline(badge, velocity5s, integrityPct, totalFiles);
+        document.getElementById("kpi-files").textContent = totalFiles;
+        document.getElementById("kpi-canaries").textContent = `${canariesCount} canary decoys`;
+        const latStr = typeof data.detection_latency_ms === "number" ? `${data.detection_latency_ms.toFixed(2)} ms` : "\u2014";
+        document.getElementById("kpi-latency").textContent = latStr;
+
+        const fpEl = document.getElementById("kpi-fp");
+        fpEl.textContent = falsePositives;
+        fpEl.style.color = falsePositives === 0 ? "var(--emerald)" : "var(--crimson)";
+
+        const intEl = document.getElementById("kpi-integrity");
+        intEl.textContent = `${integrityPct.toFixed(1)}%`;
+        intEl.style.color = integrityPct >= 100 ? "var(--cyan)" : "var(--crimson)";
+
+        const velEl = document.getElementById("kpi-velocity");
+        velEl.textContent = velocity5s;
+        velEl.style.color = velocity5s > 15 ? "var(--amber)" : "var(--text)";
+
+        // Architecture view sync
+        document.getElementById("arch-ws-files").textContent = `TRACKED FILES: ${totalFiles}`;
+        document.getElementById("arch-ws-vel").textContent = `VELOCITY (5S WINDOW): ${velocity5s} EVENTS`;
+        document.getElementById("arch-latency").textContent = `LAST DETECTION LATENCY: ${latStr}`;
+        document.getElementById("arch-integrity").textContent = `INTEGRITY: ${integrityPct.toFixed(1)}%`;
+        document.getElementById("arch-posture").textContent = `POSTURE: ${postureLabel}`;
+
+        // Entropy history sample
+        let sampleE = 0;
+        files.forEach((f) => { if (typeof f.entropy === "number" && f.entropy > sampleE) sampleE = f.entropy; });
+        const latestInc = incidents[0] || null;
+        const incSig = latestInc ? `${latestInc.id}:${latestInc.entropy}` : "";
+        if (latestInc && incSig !== lastIncidentSignature && typeof latestInc.entropy === "number" && latestInc.entropy > sampleE) {
+          sampleE = latestInc.entropy;
+          lastIncidentSignature = incSig;
+        }
+        if (sampleE > peakEntropySeen) peakEntropySeen = sampleE;
+
+        entropyHistory.push(sampleE);
+        scoreHistory.push(threatScore);
+        timeHistory.push(new Date().toLocaleTimeString([], { hour12: false }));
+        if (entropyHistory.length > MAX_POINTS) {
+          entropyHistory.shift(); scoreHistory.shift(); timeHistory.shift();
+        }
+        persistHistory();
+
+        document.getElementById("chart-current").textContent = `H=${sampleE.toFixed(4)} b/B`;
+        document.getElementById("chart-peak").textContent = `PEAK=${peakEntropySeen.toFixed(4)}`;
+        const chartStatus = document.getElementById("chart-status");
+        if (sampleE > ENTROPY_THRESHOLD) {
+          chartStatus.textContent = "THRESHOLD BREACH (>7.2 b/B)";
+          chartStatus.style.color = "var(--crimson)";
+        } else if (badge === "VERIFIED") {
+          chartStatus.textContent = "RETURNED TO BASELINE · VERIFIED";
+          chartStatus.style.color = "var(--cyan)";
+        } else {
+          chartStatus.textContent = "BASELINE NOMINAL";
+          chartStatus.style.color = "var(--emerald)";
+        }
+
+        const activeSignals = Array.isArray(data.active_signals) ? data.active_signals : null;
+        drawEntropyChart();
+        updateSignalMatrix(files, incidents, velocity5s, threatScore, canariesCount, activeSignals);
+        renderDetectionMechanisms(files, incidents, velocity5s, threatScore, falsePositives, sampleE, activeSignals);
+        renderAllFileTables();
+        renderAllTimelines();
+        updateInspectorContent();
+
+        if (data.last_action_message) {
+          document.getElementById("status-message").textContent = data.last_action_message;
+        }
+        document.getElementById("last-sync").textContent =
+          (demoMode ? "DEMO · " : "SYNC: ") + new Date().toLocaleTimeString([], { hour12: false });
+      } catch {
+        apiFailures++;
+        if (apiFailures >= 2 || window.location.hostname.endsWith(".vercel.app")) {
+          enableDemoMode();
+          refreshStatus();
+          return;
+        }
+        document.getElementById("last-sync").textContent = "SYNC: RETRYING";
+      }
+    }
+
+    const wrap = document.querySelector(".chart-wrap");
+    if (window.ResizeObserver && wrap) {
+      new ResizeObserver(() => drawEntropyChart()).observe(wrap);
+    } else {
+      window.addEventListener("resize", drawEntropyChart);
+    }
+
+    applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+    refreshStatus();
+    setInterval(refreshStatus, 1000);
+  </script>
+</body>
+</html>

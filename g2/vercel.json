@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "static",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+

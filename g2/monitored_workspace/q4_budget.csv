@@ -1,0 +1,11 @@
+Department,Category,Planned_USD,Actual_USD,Variance_USD,Status,Notes
+Engineering,Cloud Infrastructure,185000,179400,5600,On Track,Reserved instances lowered compute spend
+Engineering,Developer Tooling,42000,41250,750,On Track,Annual license renewals completed
+Security,Endpoint Protection,68000,67100,900,On Track,Includes canary monitoring rollout
+Security,Penetration Testing,35000,35000,0,Completed,External Q4 audit finalized
+Finance,Audit & Advisory,54000,56200,-2200,Review,Additional tax filing support
+Operations,Backup & Storage,49000,46800,2200,On Track,Vault retention tier optimized
+Product,Customer Research,28000,25900,2100,On Track,Enterprise design partner interviews
+Marketing,Demand Generation,92000,94500,-2500,Review,Q4 security summit sponsorship
+HR,Learning & Development,31000,27600,3400,On Track,Incident response workshops scheduled
+Total,All Categories,584000,573750,10250,Healthy,Net Q4 savings of 1.75 percent
